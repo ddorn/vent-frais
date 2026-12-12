@@ -393,7 +393,9 @@ function setupLab() {
 async function setupLand() {
   if (!parameters.has("land") && !parameters.has("coast")) return;
   const { land, coast: lines } = await fetch(`${directory}/land.json`).then((r) => r.json());
-  if (parameters.has("land")) wind.showLand(land);
+  // A color can be given to try it, as in ?land=10315c.
+  const color = /^[0-9a-f]{6}$/i.test(parameters.get("land") ?? "") ? `#${parameters.get("land")}` : undefined;
+  if (parameters.has("land")) wind.showLand(land, color);
   if (!parameters.has("coast")) return;
   const overlay = document.createElement("canvas");
   overlay.className = "coast";

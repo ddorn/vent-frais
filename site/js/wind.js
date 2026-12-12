@@ -17,9 +17,9 @@ const LAND_SIZE = 4096;
 // How fast the map slows down once released, per second.
 const FRICTION = 5;
 // Zooming out of the whole map with the wheel: the part of the zoom that does
-// nothing (20%), then the screens slid sideways per unit of zoom (e times).
-const ZOOM_SLACK = Math.log(1.2);
-const SLIDE = 1.2;
+// nothing (2 times), then the screens slid sideways per unit of zoom (e times).
+const ZOOM_SLACK = Math.log(2);
+const SLIDE = 0.35;
 
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 const mod = (v, n) => ((v % n) + n) % n;
@@ -741,8 +741,9 @@ export class Wind {
   /**
    * Show the land under the wind.
    * @param {number[][]} outlines  The "land" of land.json, see export_web.py.
+   * @param {string} color  Its color, like "#10315c".
    */
-  showLand(outlines) {
+  showLand(outlines, color = LAND_COLOR) {
     const { gl, layout } = this;
     const width = Math.min(LAND_SIZE, gl.getParameter(gl.MAX_TEXTURE_SIZE));
     const scale = width / layout.width;
@@ -769,7 +770,7 @@ export class Wind {
     this.landProgram = compile(gl, LAND_VS, LAND_FS);
     gl.useProgram(this.landProgram.program);
     gl.uniform1i(this.landProgram.uniforms.uLand, 3);
-    gl.uniform3fv(this.landProgram.uniforms.uColor, hexToRgb(LAND_COLOR));
+    gl.uniform3fv(this.landProgram.uniforms.uColor, hexToRgb(color));
 
     this.landTexture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE3);

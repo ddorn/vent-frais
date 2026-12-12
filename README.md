@@ -52,13 +52,13 @@ It is a static site, deployed to GitHub Pages by [a workflow](./.github/workflow
 The map of the site is not the one of the printed deck, which only covers a part of the Earth: it is a deck of 18 × 6 square cards of equal area that cover the whole Earth, with the north up, and with dots and dashes generated the same way. It is made from a printed deck, for its questions, then exported to the data of the site with the CSV of the questions:
 ```bash
 ./world_deck.py vent-frais-24-03-24.deck decks/world.deck
-./export_web.py decks/world.deck data/questions-24-03-24.csv
+./export_web.py decks/world.deck data/questions.csv
 ```
 Both need scipy. The export writes, in `site/data/world/`, `deck.json`, with the questions in French and English, their mood and their position on the map, `shapes.bin`, with the shapes of each card, `wind.bin`, with the wind over the map, and `land.json`, with the land of the Earth, taken from the public domain data of [Natural Earth](https://www.naturalearthdata.com/) in `data/ne_50m_land.geojson`.
 
 A printed deck can be exported too, to `site/data/deck/`, and seen with `?map=deck` in the address:
 ```bash
-./export_web.py vent-frais-24-03-24.deck data/questions-24-03-24.csv
+./export_web.py vent-frais-24-03-24.deck data/questions.csv
 ```
 
 Other things can be added to the address:
