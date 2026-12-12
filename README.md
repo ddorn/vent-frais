@@ -49,12 +49,14 @@ To see an example of usage, see [script.sh](./script.sh).
 The website in [site/](./site) shows a map of the wind around the whole Earth, in one piece, drawn like the backs of the cards side by side, without their logos, and gently moving. Tapping it cuts the card of that place out of the wind and flips it to show its question.
 It is a static site, deployed to GitHub Pages by [a workflow](./.github/workflows/pages.yml) on each push to `master`.
 
-The map of the site is not the one of the printed deck, which only covers a part of the Earth: it is a deck of 18 × 6 square cards of equal area that cover the whole Earth, with the north up, and with dots and dashes generated the same way. It is made from a printed deck, for its questions, then exported to the data of the site with the CSV of the questions:
+The map of the site is not the one of the printed deck, which only covers a part of the Earth: it is a deck of square cards of equal area that cover the whole Earth, with the north up, and with dots and dashes generated the same way. It is made from the CSV of the questions, then exported to the data of the site:
 ```bash
-./world_deck.py vent-frais-24-03-24.deck decks/world.deck
+./world_deck.py data/questions.csv decks/world.deck
 ./export_web.py decks/world.deck data/questions.csv
 ```
-Both need scipy. The export writes, in `site/data/world/`, `deck.json`, with the questions in French and English, their mood and their position on the map, `shapes.bin`, with the shapes of each card, `wind.bin`, with the wind over the map, and `land.json`, with the land of the Earth, taken from the public domain data of [Natural Earth](https://www.naturalearthdata.com/) in `data/ne_50m_land.geojson`.
+The first command needs scipy. The export writes, in `site/data/world/`, `deck.json`, with the questions in French and English, their mood and their position on the map, `shapes.bin`, with the shapes of each card, `wind.bin`, with the wind over the map, and `land.json`, with the land of the Earth, taken from the public domain data of [Natural Earth](https://www.naturalearthdata.com/) in `data/ne_50m_land.geojson`.
+
+To add questions to the site, add them to the CSV, with an ID, the question in both languages and a mood, and run both commands again. The map is 18 × 6 cards up to 108 questions, and gets one column or one row bigger when it is full. Every card gets a new place, and a map of another size has other dots and dashes.
 
 A printed deck can be exported too, to `site/data/deck/`, and seen with `?map=deck` in the address:
 ```bash

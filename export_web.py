@@ -47,7 +47,6 @@ a shape that overlaps another card has another color than in print.
 """
 
 import argparse
-import csv
 import json
 import random as rd
 import struct
@@ -59,6 +58,7 @@ import numpy as np
 import world_deck
 from board import get_board
 from constants import COLOR_PALETTES, WIND_PATH, Category
+from world_deck import MOODS
 
 ROOT = Path(__file__).parent
 SITE_DATA = ROOT / 'site' / 'data'
@@ -102,37 +102,26 @@ class Layout:
         return *np.meshgrid(x, y), step
 
 
-LAYOUTS = {
-    # The printed deck, with the wind around it.
-    'deck': Layout(-8, -8, 16, 16, False, (128, 128), SITE_DATA / 'deck'),
-    # The whole Earth, see world_deck.py.
-    'world': Layout(-world_deck.WIDTH // 2, -world_deck.HEIGHT // 2, world_deck.WIDTH, world_deck.HEIGHT,
-                    True, (world_deck.WIDTH * 8, world_deck.HEIGHT * 8), SITE_DATA / 'world'),
-}
-
-MOODS = {
-    'Uplifting': Category.PERSO_EASY,
-    'Vulnerable': Category.PERSO_HARD,
-    'Debate': Category.ABOUT_THE_WORLD,
-    'Future': Category.REGARD_SUR_LE_MONDE,
-}
+def layout_of(deck: dict) -> Layout:
+    """The cells to export for a deck."""
+    if deck.get('layout') == 'world':
+        # The whole Earth, see world_deck.py.
+        grid = world_deck.Grid(deck['width'], deck['height'])
+        return Layout(grid.left, grid.bottom, grid.width, grid.height,
+                      True, (grid.width * 8, grid.height * 8), SITE_DATA / 'world')
+    # A printed deck, with the wind around it.
+    return Layout(-8, -8, 16, 16, False, (128, 128), SITE_DATA / 'deck')
 
 
 def load_questions(deck: dict, csv_path: Path) -> list[dict]:
-    with open(csv_path, newline='') as f:
-        rows = list(csv.reader(f))
-
-    header_index = next(i for i, row in enumerate(rows) if row[0] == 'ID')
-    header = rows[header_index]
-    by_english = {}
-    for row in rows[header_index + 1:]:
-        record = dict(zip(header, row))
-        by_english[record['Traduction'].strip()] = record
+    by_english = {record['Traduction'].strip(): record for record in world_deck.read_questions(csv_path)}
 
     mood_names = list(MOODS)
     questions = []
     for card in deck['cards']:
-        record = by_english[card['statement'].strip()]
+        record = by_english.get(card['statement'].strip())
+        if record is None:
+            raise SystemExit(f'No question of {csv_path} has this text in English: {card["statement"]!r}')
         mood = record['Mood']
         assert MOODS[mood].name == card['category'], card
         questions.append({
@@ -218,10 +207,10 @@ def export_board(questions: list[dict], layout: Layout) -> list[int]:
     moods = {(q['x'], q['y']): q['mood'] for q in questions}
     for x, y in layout.cells():
         if (x, y) not in moods:
-            # A cell without a card gets a mood that the cells around do not have.
+            # A cell without a card gets the mood that the fewest cells around have.
             side = (x - layout.left + 1) % layout.width + layout.left, (x - layout.left - 1) % layout.width + layout.left
-            around = {moods.get(cell) for cell in [(side[0], y), (side[1], y), (x, y + 1), (x, y - 1)]}
-            moods[x, y] = next(mood for mood in range(len(MOODS)) if mood not in around)
+            around = [moods.get(cell) for cell in [(side[0], y), (side[1], y), (x, y + 1), (x, y - 1)]]
+            moods[x, y] = min(range(len(MOODS)), key=around.count)
     return [moods[cell] for cell in layout.cells()]
 
 
@@ -236,7 +225,8 @@ def export_wind(wind: np.ndarray, layout: Layout, scale: float) -> bytes:
         for dy in samples:
             if layout.wrap:
                 # The direction it has on the map, and its real speed.
-                along_x, along_y, speed = world_deck.wind_on_map(wind, x + dx, y + dy)
+                along_x, along_y, speed = world_deck.wind_on_map(
+                    wind, x + dx, y + dy, world_deck.Grid(layout.width, layout.height))
                 length = np.maximum(np.hypot(along_x, along_y), 1e-9)
                 field += np.stack([along_x, along_y], axis=-1) * (speed / length)[..., None]
             else:
@@ -292,7 +282,7 @@ def export_land(geojson: dict, layout: Layout) -> dict:
 
     def on_map(lon, lat):
         if layout.wrap:
-            return lon / 360 * layout.width, np.sin(np.radians(lat)) * layout.height / 2
+            return world_deck.Grid(layout.width, layout.height).to_map(lat, lon)
         return -lat / 10, (lon - 180) / 10
 
     def flat(x, y):
@@ -353,7 +343,7 @@ def main():
 
     deck = json.loads(args.deck.read_text())
     questions = load_questions(deck, args.questions_csv)
-    layout = LAYOUTS[deck.get('layout', 'deck')]
+    layout = layout_of(deck)
     layout.directory.mkdir(parents=True, exist_ok=True)
 
     background = COLOR_PALETTES[Category.PERSO_EASY]['background']

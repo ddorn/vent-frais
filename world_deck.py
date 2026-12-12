@@ -1,49 +1,116 @@
 #!/usr/bin/env python
-"""Make a deck that covers the whole Earth: 18 x 6 square cards of equal area.
+"""Make a deck that covers the whole Earth, with square cards of equal area.
 
 Usage:
-    ./world_deck.py DECK OUTPUT [--wind WIND_FILE]
+    ./world_deck.py QUESTIONS_CSV OUTPUT [--wind WIND_FILE]
 
-The cards of DECK are spread over the map, and new shapes are generated for
-the whole Earth from WIND_FILE. OUTPUT is a .deck file (see README), with
-"layout": "world".
+Each question of QUESTIONS_CSV gets a card, and shapes are generated for the
+whole Earth from WIND_FILE. OUTPUT is a .deck file (see README), with
+"layout": "world" and the "width" and "height" of the map, in cards.
 
-The map is a cylindrical equal-area projection, with the north up:
-x goes from -9 (180° W) to 9 (180° E), and y from -3 (south pole) to 3
-(north pole) with y = 3 sin(latitude). Each card covers 20° of longitude and
-the same area of the Earth. The map wraps around: x = -9 and x = 9 are the
-same meridian.
+The map is a cylindrical equal-area projection, with the north up. It is as
+small as possible for the number of questions, see grid_for: 18 x 6 cards
+up to 108 questions, where x goes from -9 (180° W) to 9 (180° E), and y
+from -3 (south pole) to 3 (north pole) with y = 3 sin(latitude). Each card
+covers the same area of the Earth. The map wraps around: its left and
+right sides are the same meridian. Cells without a card only have wind.
+
+Adding questions moves every card, and a map of another size has other shapes.
+
+QUESTIONS_CSV has a row of column names that starts with ID, then one row
+per card. The columns used are Traduction, the text in English, which
+identifies the card, and Mood, see MOODS.
 
 Requires scipy.
 """
 
 import argparse
+import csv
 import json
+import math
 import random as rd
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from constants import PROP_CIRCLE, WIND_BLUR, WIND_PATH
+from constants import PROP_CIRCLE, WIND_BLUR, WIND_PATH, Category
 
-WIDTH = 18
-HEIGHT = 6
+# The moods of the CSV of the questions, and the category of the cards of each.
+MOODS = {
+    'Uplifting': Category.PERSO_EASY,
+    'Vulnerable': Category.PERSO_HARD,
+    'Debate': Category.ABOUT_THE_WORLD,
+    'Future': Category.REGARD_SUR_LE_MONDE,
+}
+
 SHAPES_PER_CARD = 800
 MIN_DENSITY = 5
 # Same relaxation as card_draw.get_relaxed_points.
 ITERATIONS = 5
 MAX_MOVE = 0.002
 RHO = 0.5
+# Cards are squares on the Earth, at the equator, when the map is pi times
+# wider than high. It can be that much wider or narrower.
+STRETCH = 0.1
 
 
-def to_gps(x, y):
-    """Latitude and longitude, in degrees, of a point of the map."""
-    lat = np.degrees(np.arcsin(np.clip(y / (HEIGHT / 2), -1, 1)))
-    lon = x / (WIDTH / 2) * 180
-    return lat, lon
+@dataclass(frozen=True)
+class Grid:
+    """The cells of a map of the whole Earth, each one unit wide."""
+    width: int
+    height: int
+
+    @property
+    def left(self) -> int:
+        return -(self.width // 2)
+
+    @property
+    def bottom(self) -> int:
+        return -(self.height // 2)
+
+    def cells(self) -> list[tuple[int, int]]:
+        return [(x, y)
+                for y in range(self.bottom, self.bottom + self.height)
+                for x in range(self.left, self.left + self.width)]
+
+    def wrapped(self, x):
+        """The same place, inside the map."""
+        return (x - self.left) % self.width + self.left
+
+    def to_gps(self, x, y):
+        """Latitude and longitude, in degrees, of a point of the map."""
+        lat = np.degrees(np.arcsin(np.clip((y - self.bottom) / self.height * 2 - 1, -1, 1)))
+        lon = (x - self.left) / self.width * 360 - 180
+        return lat, lon
+
+    def to_map(self, lat, lon):
+        """Point of the map at a latitude and a longitude in degrees."""
+        return (self.left + (lon + 180) / 360 * self.width,
+                self.bottom + (np.sin(np.radians(lat)) + 1) / 2 * self.height)
 
 
-def wind_on_map(wind: np.ndarray, x, y):
+def grid_for(count: int) -> Grid:
+    """The smallest map with a cell for each card, whose cards are about squares on the Earth."""
+    maps = []
+    for height in range(1, count + 2):
+        square = math.pi * height
+        for width in range(math.ceil(square * (1 - STRETCH)), math.floor(square * (1 + STRETCH)) + 1):
+            if width * height >= count:
+                maps.append((width * height, abs(width / square - 1), width, height))
+    _, _, width, height = min(maps)
+    return Grid(width, height)
+
+
+def read_questions(path: Path) -> list[dict]:
+    """The rows of the CSV of the questions, by column name."""
+    with open(path, newline='') as f:
+        rows = list(csv.reader(f))
+    header = next(i for i, row in enumerate(rows) if row and row[0] == 'ID')
+    return [dict(zip(rows[header], row)) for row in rows[header + 1:] if any(row)]
+
+
+def wind_on_map(wind: np.ndarray, x, y, grid: Grid):
     """Wind at points of the map, as seen on the map.
 
     wind is an array of shape (lat, lon, 2) with the eastward and northward
@@ -52,7 +119,7 @@ def wind_on_map(wind: np.ndarray, x, y):
     Returns the direction of the wind on the map (dx, dy, not normalised)
     and its speed.
     """
-    lat, lon = to_gps(x, y)
+    lat, lon = grid.to_gps(x, y)
     rows, cols = wind.shape[:2]
     row = np.clip((90 - lat) / 180 * (rows - 1), 0, rows - 1.001)
     col = (lon % 360) / 360 * cols
@@ -67,27 +134,28 @@ def wind_on_map(wind: np.ndarray, x, y):
     # The projection stretches the east-west direction and squeezes the
     # north-south one, more and more towards the poles.
     cos_lat = np.maximum(np.cos(np.radians(lat)), 0.05)
-    dx = uv[..., 0] * (WIDTH / 2 / np.pi) / cos_lat
-    dy = uv[..., 1] * (HEIGHT / 2) * cos_lat
+    dx = uv[..., 0] * (grid.width / 2 / np.pi) / cos_lat
+    dy = uv[..., 1] * (grid.height / 2) * cos_lat
     return dx, dy, np.hypot(uv[..., 0], uv[..., 1])
 
 
-def with_neighbours(points: np.ndarray, margin: float = 1.0) -> np.ndarray:
+def with_neighbours(points: np.ndarray, grid: Grid, margin: float = 1.0) -> np.ndarray:
     """Add what is around the map: the other side of the meridian where the
     map wraps, and a mirror image beyond the poles."""
-    left = points[points[:, 0] < -WIDTH / 2 + margin] + [WIDTH, 0]
-    right = points[points[:, 0] > WIDTH / 2 - margin] - [WIDTH, 0]
-    wide = np.concatenate([points, left, right])
-    top = wide[wide[:, 1] > HEIGHT / 2 - margin] * [1, -1] + [0, HEIGHT]
-    bottom = wide[wide[:, 1] < -HEIGHT / 2 + margin] * [1, -1] - [0, HEIGHT]
-    return np.concatenate([wide, top, bottom])
+    right, top = grid.left + grid.width, grid.bottom + grid.height
+    wide = np.concatenate([points,
+                           points[points[:, 0] < grid.left + margin] + [grid.width, 0],
+                           points[points[:, 0] > right - margin] - [grid.width, 0]])
+    return np.concatenate([wide,
+                           wide[wide[:, 1] > top - margin] * [1, -1] + [0, 2 * top],
+                           wide[wide[:, 1] < grid.bottom + margin] * [1, -1] + [0, 2 * grid.bottom]])
 
 
-def cells(points: np.ndarray):
+def cells(points: np.ndarray, grid: Grid):
     """Centroid and radius of the inner circle of the Voronoi cell of each point."""
     from scipy.spatial import Voronoi
 
-    vor = Voronoi(with_neighbours(points), qhull_options='Qbb Qz Qc')
+    vor = Voronoi(with_neighbours(points, grid), qhull_options='Qbb Qz Qc')
     centroids = points.copy()
     radii = np.zeros(len(points))
     for k in range(len(points)):
@@ -106,7 +174,7 @@ def cells(points: np.ndarray):
     return centroids, radii
 
 
-def generate_shapes(wind: np.ndarray, seed: int = 42) -> list[dict]:
+def generate_shapes(wind: np.ndarray, grid: Grid, seed: int = 42) -> list[dict]:
     """Dots and dashes for the whole map, denser where the wind is stronger."""
     from scipy.ndimage import gaussian_filter
 
@@ -114,28 +182,31 @@ def generate_shapes(wind: np.ndarray, seed: int = 42) -> list[dict]:
                      for i in (0, 1)], axis=-1)
     rng = np.random.default_rng(seed)
 
-    count = SHAPES_PER_CARD * WIDTH * HEIGHT
+    count = SHAPES_PER_CARD * grid.width * grid.height
+    low = [grid.left, grid.bottom]
+    high = [grid.left + grid.width, grid.bottom + grid.height]
     points = np.empty((0, 2))
     top_density = MIN_DENSITY + np.hypot(wind[..., 0], wind[..., 1]).max()
     while len(points) < count:
-        candidates = rng.uniform([-WIDTH / 2, -HEIGHT / 2], [WIDTH / 2, HEIGHT / 2], (count, 2))
-        density = MIN_DENSITY + wind_on_map(wind, candidates[:, 0], candidates[:, 1])[2]
+        candidates = rng.uniform(low, high, (count, 2))
+        density = MIN_DENSITY + wind_on_map(wind, candidates[:, 0], candidates[:, 1], grid)[2]
         points = np.concatenate([points, candidates[rng.random(count) < density / top_density]])
     points = points[:count]
 
     for i in range(ITERATIONS):
         print(f'Relaxing points {i + 1}/{ITERATIONS}')
-        centroids, _ = cells(points)
+        centroids, _ = cells(points, grid)
         move = centroids - points
         length = np.hypot(move[:, 0], move[:, 1])
         far = length > MAX_MOVE
         points = np.where(far[:, None],
                           points + MAX_MOVE * move / np.maximum(length, 1e-12)[:, None],
                           (1 - RHO) * points + RHO * centroids)
-        points[:, 0] = (points[:, 0] + WIDTH / 2) % WIDTH - WIDTH / 2
+        points[:, 0] = grid.wrapped(points[:, 0])
 
-    centroids, radii = cells(points)
-    dx, dy, _ = wind_on_map(wind, centroids[:, 0], centroids[:, 1])
+    centroids, radii = cells(points, grid)
+    centroids[:, 0] = grid.wrapped(centroids[:, 0])
+    dx, dy, _ = wind_on_map(wind, centroids[:, 0], centroids[:, 1], grid)
     angles = np.arctan2(dy, dx)
 
     rd.seed(seed)
@@ -150,10 +221,10 @@ def generate_shapes(wind: np.ndarray, seed: int = 42) -> list[dict]:
     return shapes
 
 
-def place_cards(cards: list[dict], seed: int = 42) -> list[dict]:
+def place_cards(cards: list[dict], grid: Grid, seed: int = 42) -> list[dict]:
     """Give a cell to each card, with as few neighbours of the same category as possible."""
     rng = rd.Random(seed)
-    positions = [(x, y) for y in range(-HEIGHT // 2, HEIGHT // 2) for x in range(-WIDTH // 2, WIDTH // 2)]
+    positions = grid.cells()
     assert len(cards) <= len(positions)
     categories = [card['category'] for card in cards] + [None] * (len(positions) - len(cards))
     rng.shuffle(categories)
@@ -161,12 +232,11 @@ def place_cards(cards: list[dict], seed: int = 42) -> list[dict]:
 
     def neighbours(i):
         x, y = positions[i]
-        around = [((x + 1 + WIDTH // 2) % WIDTH - WIDTH // 2, y), ((x - 1 + WIDTH // 2) % WIDTH - WIDTH // 2, y),
-                  (x, y + 1), (x, y - 1)]
+        around = [(grid.wrapped(x + 1), y), (grid.wrapped(x - 1), y), (x, y + 1), (x, y - 1)]
         return [where[p] for p in around if p in where]
 
     def clashes(i):
-        return sum(categories[j] == categories[i] for j in neighbours(i))
+        return sum(categories[i] is not None and categories[j] == categories[i] for j in neighbours(i))
 
     for _ in range(200_000):
         i, j = rng.randrange(len(positions)), rng.randrange(len(positions))
@@ -191,19 +261,24 @@ def place_cards(cards: list[dict], seed: int = 42) -> list[dict]:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    parser.add_argument('deck', type=Path)
+    parser.add_argument('questions_csv', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--wind', type=Path, default=WIND_PATH)
     args = parser.parse_args()
 
-    deck = json.loads(args.deck.read_text())
+    cards = [{'statement': question['Traduction'].strip(), 'category': MOODS[question['Mood']].name}
+             for question in read_questions(args.questions_csv)]
+    grid = grid_for(len(cards))
+    print(f'{len(cards)} cards on a map of {grid.width} x {grid.height}')
     world = {
         'layout': 'world',
-        'cards': place_cards(deck['cards']),
-        'shapes': generate_shapes(np.load(args.wind)),
+        'width': grid.width,
+        'height': grid.height,
+        'cards': place_cards(cards, grid),
+        'shapes': generate_shapes(np.load(args.wind), grid),
     }
     args.output.write_text(json.dumps(world))
-    print(f'{len(world["cards"])} cards, {len(world["shapes"])} shapes')
+    print(f'{len(world["shapes"])} shapes')
 
 
 if __name__ == '__main__':

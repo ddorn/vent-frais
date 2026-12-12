@@ -807,8 +807,9 @@ export class Wind {
     const halfH = this.height / 2 / this.zoom;
     if (this.layout.wrap) {
       // Around the Earth without end, and never beyond the poles.
+      const middle = this.layout.bottom + this.layout.height / 2;
       const limit = Math.max(0, this.layout.height / 2 - halfH);
-      this.center[1] = clamp(this.center[1], -limit, limit);
+      this.center[1] = clamp(this.center[1], middle - limit, middle + limit);
     } else {
       // The edge of the wind only shows when the whole wind fits on screen.
       const filled = EDGE - 0.9;
