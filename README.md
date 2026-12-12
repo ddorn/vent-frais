@@ -44,6 +44,32 @@ Commands:
 
 To see an example of usage, see [script.sh](./script.sh).
 
+## Website
+
+The website in [site/](./site) shows a map of the wind around the whole Earth, in one piece, drawn like the backs of the cards side by side, without their logos, and gently moving. Tapping it cuts the card of that place out of the wind and flips it to show its question.
+It is a static site, deployed to GitHub Pages by [a workflow](./.github/workflows/pages.yml) on each push to `master`.
+
+The map of the site is not the one of the printed deck, which only covers a part of the Earth: it is a deck of 18 × 6 square cards of equal area that cover the whole Earth, with the north up, and with dots and dashes generated the same way. It is made from a printed deck, for its questions, then exported to the data of the site with the CSV of the questions:
+```bash
+./world_deck.py vent-frais-24-03-24.deck decks/world.deck
+./export_web.py decks/world.deck data/questions-24-03-24.csv
+```
+Both need scipy. The export writes, in `site/data/world/`, `deck.json`, with the questions in French and English, their mood and their position on the map, `shapes.bin`, with the shapes of each card, `wind.bin`, with the wind over the map, and `land.json`, with the land of the Earth, taken from the public domain data of [Natural Earth](https://www.naturalearthdata.com/) in `data/ne_50m_land.geojson`.
+
+A printed deck can be exported too, to `site/data/deck/`, and seen with `?map=deck` in the address:
+```bash
+./export_web.py vent-frais-24-03-24.deck data/questions-24-03-24.csv
+```
+
+Other things can be added to the address:
+- `land` makes the land a little lighter under the wind, and `coast` draws the coasts over it.
+- `lab` shows a panel to tune the movement of the wind.
+
+To see the site locally:
+```bash
+python -m http.server --directory site
+```
+
 ## Types of files
 
 - `grib2` files are the raw data files from the GFS model, which can then be converted to windfiles using `cards.py convert`.

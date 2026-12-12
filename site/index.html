@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vent Frais</title>
+  <meta name="description" content="A deck of questions to spark discussions. Every card is cut out of one map of the wind.">
+  <meta name="theme-color" content="#01132c">
+  <link rel="icon" href="img/logo-vulnerable.svg" type="image/svg+xml">
+  <link rel="preload" href="font/ArbutusSlab-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="map" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <div class="brand">
+      <img src="img/logo-vulnerable.svg" alt="" width="44" height="44">
+      <div>
+        <h1>Vent Frais</h1>
+        <p data-text="tagline"></p>
+      </div>
+    </div>
+    <nav>
+      <div class="languages" role="group" data-label="language">
+        <button type="button" data-language="fr" lang="fr" aria-label="Français">FR</button>
+        <button type="button" data-language="en" lang="en" aria-label="English">EN</button>
+      </div>
+      <button type="button" class="pill" id="about-open" data-text="about"></button>
+    </nav>
+  </header>
+
+  <div id="stage" hidden>
+    <div class="card" id="card">
+      <div class="flip">
+        <canvas class="side back"></canvas>
+        <canvas class="side front"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock" data-state="map">
+    <p class="hint" data-text="hint"></p>
+    <p class="status" id="status" role="status"></p>
+    <div class="actions">
+      <button type="button" class="pill" id="close" data-text="close"></button>
+      <button type="button" class="pill primary" id="draw" disabled></button>
+    </div>
+  </div>
+
+  <p class="visually-hidden" id="question" aria-live="polite"></p>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog"><button class="pill" data-text="closeAbout"></button></form>
+    <h2 id="about-title">Vent Frais</h2>
+    <div id="about-body"></div>
+    <p><button type="button" class="pill" id="cover" hidden></button></p>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,1034 @@
+{
+ "background": "#01132c",
+ "moods": [
+  {
+   "name": "Uplifting",
+   "dots": [
+    "#fed9b7",
+    "#ffffff",
+    "#f07167"
+   ],
+   "lines": [
+    "#ffffff",
+    "#00afb9",
+    "#0081a7"
+   ]
+  },
+  {
+   "name": "Vulnerable",
+   "dots": [
+    "#f86624",
+    "#f9c80e",
+    "#ea3546"
+   ],
+   "lines": [
+    "#cee076",
+    "#43bccd",
+    "#662e9b"
+   ]
+  },
+  {
+   "name": "Debate",
+   "dots": [
+    "#a4574d",
+    "#43bccd",
+    "#cee076"
+   ],
+   "lines": [
+    "#a4574d",
+    "#43bccd",
+    "#cee076"
+   ]
+  },
+  {
+   "name": "Future",
+   "dots": [
+    "#41ead4",
+    "#fbff12",
+    "#ff206e"
+   ],
+   "lines": [
+    "#41ead4",
+    "#fbff12",
+    "#ff206e"
+   ]
+  }
+ ],
+ "layout": {
+  "left": -8,
+  "bottom": -8,
+  "width": 16,
+  "height": 16,
+  "wrap": false,
+  "field": [
+   128,
+   128
+  ]
+ },
+ "cards": [
+  {
+   "id": 0,
+   "x": 1,
+   "y": -1,
+   "mood": 0,
+   "title": false,
+   "fr": "À quoi ressemble ta soirée idéale ?",
+   "en": "What does your ideal evening look like?"
+  },
+  {
+   "id": 1,
+   "x": 2,
+   "y": -2,
+   "mood": 0,
+   "title": false,
+   "fr": "À quoi ressemble un jour parfait pour toi ?",
+   "en": "What does a perfect day look like for you?"
+  },
+  {
+   "id": 2,
+   "x": -2,
+   "y": -1,
+   "mood": 0,
+   "title": false,
+   "fr": "Qu'est-ce qui t'émerveille dans le monde naturel ?",
+   "en": "What brings you the greatest sense of wonder in the natural world?"
+  },
+  {
+   "id": 3,
+   "x": -1,
+   "y": -2,
+   "mood": 0,
+   "title": false,
+   "fr": "Qu'est-ce qui te motive à faire ce que tu fais ?",
+   "en": "What motivates you to do what you do?"
+  },
+  {
+   "id": 4,
+   "x": 1,
+   "y": 0,
+   "mood": 1,
+   "title": false,
+   "fr": "Qu'est-ce qui te met en colère ?",
+   "en": "What makes you angry?"
+  },
+  {
+   "id": 5,
+   "x": 2,
+   "y": 0,
+   "mood": 0,
+   "title": false,
+   "fr": "Quel achat te procure encore du bonheur, longtemps après que la nouveauté soit passée ?",
+   "en": "What product still gives you happiness, long after the feeling of novelty has passed?"
+  },
+  {
+   "id": 6,
+   "x": -2,
+   "y": 1,
+   "mood": 0,
+   "title": false,
+   "fr": "Quel est un de tes rêves ?",
+   "en": "What is one of your dreams?"
+  },
+  {
+   "id": 7,
+   "x": 0,
+   "y": 0,
+   "mood": 2,
+   "title": false,
+   "fr": "Quel est un fait surprenant de ton domaine d'expertise ?",
+   "en": "What is something surprising in your field of expertise?"
+  },
+  {
+   "id": 8,
+   "x": -3,
+   "y": -3,
+   "mood": 0,
+   "title": false,
+   "fr": "Quel livre, podcast ou film recommandes-tu sans retenue ?",
+   "en": "What book, podcast or movie do you recommend without restraint?"
+  },
+  {
+   "id": 9,
+   "x": 3,
+   "y": -1,
+   "mood": 0,
+   "title": false,
+   "fr": "Quel livre, podcast ou film t'a beaucoup transformé.e ?",
+   "en": "What book, podcast or movie had a major impact on you?"
+  },
+  {
+   "id": 10,
+   "x": 1,
+   "y": 1,
+   "mood": 2,
+   "title": false,
+   "fr": "Quelle est une cause qui te tient à cœur ?",
+   "en": "What is a cause close to your heart?"
+  },
+  {
+   "id": 11,
+   "x": -1,
+   "y": 0,
+   "mood": 1,
+   "title": false,
+   "fr": "Quelles sont les qualités que te trouvent tes amis ?",
+   "en": "What qualities do your friends find in you?"
+  },
+  {
+   "id": 12,
+   "x": -1,
+   "y": 3,
+   "mood": 0,
+   "title": false,
+   "fr": "Si tu pouvais changer une chose instantanément, qu'est-ce qui te rendrait heureux.se ?",
+   "en": "If you could change one thing instantly, what would make you happy?"
+  },
+  {
+   "id": 13,
+   "x": 0,
+   "y": -3,
+   "mood": 0,
+   "title": false,
+   "fr": "Comment fais-tu pour lâcher prise et oublier un instant tes responsabilités ?",
+   "en": "How do you manage to let go and forget your responsibilities for a moment?"
+  },
+  {
+   "id": 14,
+   "x": 0,
+   "y": -1,
+   "mood": 1,
+   "title": false,
+   "fr": "Comment tes amis te décrivent ?",
+   "en": "How do your friends describe you?"
+  },
+  {
+   "id": 15,
+   "x": 3,
+   "y": 2,
+   "mood": 0,
+   "title": false,
+   "fr": "De quoi es-tu très reconnaissant envers tes parents ?",
+   "en": "What are you very grateful to your parents for?"
+  },
+  {
+   "id": 16,
+   "x": -1,
+   "y": 1,
+   "mood": 2,
+   "title": false,
+   "fr": "Doit-on bloquer des routes pour forcer les politiques à agir sur le climat ?",
+   "en": "Should we block roads to force politicians to act for the climate?"
+  },
+  {
+   "id": 17,
+   "x": 2,
+   "y": 3,
+   "mood": 0,
+   "title": false,
+   "fr": "En quoi es-tu différent.e d'une personne de ta classe de référence ?",
+   "en": "How are you different to someone from your reference class?"
+  },
+  {
+   "id": 18,
+   "x": -1,
+   "y": 2,
+   "mood": 1,
+   "title": false,
+   "fr": "Qu'est-ce que tes parents auraient pu mieux faire pour toi ?",
+   "en": "What could your parents have done better for you?"
+  },
+  {
+   "id": 19,
+   "x": -1,
+   "y": -1,
+   "mood": 3,
+   "title": false,
+   "fr": "Qu'est-ce que ton toi de 10 ans a donné à ton toi de 20 ans ?",
+   "en": "What did the 10-year-old-you give to the 20-year-old-you?"
+  },
+  {
+   "id": 20,
+   "x": 2,
+   "y": 1,
+   "mood": 1,
+   "title": false,
+   "fr": "Qu'est-ce que tu as envie de faire depuis longtemps mais ne fais pas ? Pourquoi ?",
+   "en": "What have you wanted to do for a long time but don't? Why?"
+  },
+  {
+   "id": 21,
+   "x": 0,
+   "y": 1,
+   "mood": 3,
+   "title": false,
+   "fr": "Quel changement majeur anticipes-tu pour l'année prochaine ?",
+   "en": "What major change do you anticipate for next year?"
+  },
+  {
+   "id": 22,
+   "x": -2,
+   "y": -2,
+   "mood": 3,
+   "title": false,
+   "fr": "Quel événement de ton enfance a eu le plus d'impact sur ce que tu fais aujourd'hui ?",
+   "en": "What event from your childhood had the most impact on what you do today?"
+  },
+  {
+   "id": 23,
+   "x": -4,
+   "y": -4,
+   "mood": 0,
+   "title": false,
+   "fr": "Quel est quelque chose dont tu es fier ?",
+   "en": "What is something you are proud of?"
+  },
+  {
+   "id": 24,
+   "x": -2,
+   "y": 0,
+   "mood": 2,
+   "title": false,
+   "fr": "Quelle est une des plus importantes réalisations de l'humanité ?",
+   "en": "What's one of humanity's most significant achievements so far?"
+  },
+  {
+   "id": 25,
+   "x": 1,
+   "y": 2,
+   "mood": 1,
+   "title": false,
+   "fr": "Quelle musique te fait pleurer ?",
+   "en": "What music makes you cry?"
+  },
+  {
+   "id": 26,
+   "x": -2,
+   "y": 4,
+   "mood": 0,
+   "title": false,
+   "fr": "Quelles activités te laissent avec le plus d'énergie ?",
+   "en": "Which activities make you the most energised?"
+  },
+  {
+   "id": 27,
+   "x": -4,
+   "y": -1,
+   "mood": 0,
+   "title": false,
+   "fr": "Quelles sont pour toi les qualités les plus importantes chez un.e ami.e ?",
+   "en": "What are the most important qualities in a friend?"
+  },
+  {
+   "id": 28,
+   "x": -3,
+   "y": -2,
+   "mood": 1,
+   "title": false,
+   "fr": "Quelles sont pour toi les qualités les plus importantes chez un.e partenaire romantique ?",
+   "en": "What are the most important qualities in a romantic partner?"
+  },
+  {
+   "id": 29,
+   "x": 2,
+   "y": -1,
+   "mood": 3,
+   "title": false,
+   "fr": "Souhaites-tu avoir des enfants ?",
+   "en": "Do you wish to have children?"
+  },
+  {
+   "id": 30,
+   "x": 0,
+   "y": -2,
+   "mood": 3,
+   "title": false,
+   "fr": "Sur quoi as-tu envie de t'améliorer dans les prochains temps ?",
+   "en": "What do you want to improve on in the near future?"
+  },
+  {
+   "id": 31,
+   "x": 2,
+   "y": 2,
+   "mood": 3,
+   "title": false,
+   "fr": "À quoi ressemble le monde de 2050 avec zéro émission nette de carbone ?",
+   "en": "What does the world of 2050 look like with net-zero carbon emissions?"
+  },
+  {
+   "id": 33,
+   "x": -2,
+   "y": 2,
+   "mood": 3,
+   "title": false,
+   "fr": "Es-tu plutôt optimiste ou pessimiste face au futur ?",
+   "en": "Are you more optimistic or pessimistic about the future?"
+  },
+  {
+   "id": 34,
+   "x": 0,
+   "y": 2,
+   "mood": 2,
+   "title": false,
+   "fr": "Irais-tu dans la machine à bonheur ?",
+   "en": "Would you go in the happiness machine?"
+  },
+  {
+   "id": 35,
+   "x": 1,
+   "y": -2,
+   "mood": 2,
+   "title": false,
+   "fr": "La violence est-elle justifiée pour défendre une cause plus importante ?",
+   "en": "Is violence justified to push a greater cause?"
+  },
+  {
+   "id": 36,
+   "x": 3,
+   "y": -2,
+   "mood": 2,
+   "title": false,
+   "fr": "Les animaux ont-ils le droit à l'égalité de traitement ?",
+   "en": "Do animals have the right to equal treatment?"
+  },
+  {
+   "id": 38,
+   "x": -2,
+   "y": -3,
+   "mood": 2,
+   "title": false,
+   "fr": "Qu'est-ce qui manque au système d'éducation actuel ?",
+   "en": "What is missing from the current education system?"
+  },
+  {
+   "id": 39,
+   "x": -2,
+   "y": 3,
+   "mood": 1,
+   "title": false,
+   "fr": "Qu'est-ce qui te fait peur ?",
+   "en": "What are you afraid of?"
+  },
+  {
+   "id": 40,
+   "x": -3,
+   "y": -1,
+   "mood": 2,
+   "title": false,
+   "fr": "Qu’est-ce qui te retient (a retenu) d’être vegan ?",
+   "en": "What holds (held) you back from being vegan?"
+  },
+  {
+   "id": 41,
+   "x": 3,
+   "y": 1,
+   "mood": 2,
+   "title": false,
+   "fr": "Que cherches-tu dans une discussion ?",
+   "en": "What are you looking for in a discussion?"
+  },
+  {
+   "id": 42,
+   "x": 3,
+   "y": 0,
+   "mood": 1,
+   "title": false,
+   "fr": "Que cherches-tu dans une relation amoureuse ?",
+   "en": "What are you looking for in a romantic relationship?"
+  },
+  {
+   "id": 43,
+   "x": 0,
+   "y": 3,
+   "mood": 1,
+   "title": false,
+   "fr": "Quel est quelque chose que tu regrettes d'avoir fait ?",
+   "en": "What is an action that you regret?"
+  },
+  {
+   "id": 44,
+   "x": 4,
+   "y": 0,
+   "mood": 0,
+   "title": false,
+   "fr": "Quel succès est important pour toi mais beaucoup moins considéré par les autres ?",
+   "en": "Which achievement do you value a lot, but isn’t much considered by others?"
+  },
+  {
+   "id": 45,
+   "x": -3,
+   "y": 1,
+   "mood": 1,
+   "title": false,
+   "fr": "Quelle est ta partie de lumière ?",
+   "en": "What's your part of light?"
+  },
+  {
+   "id": 46,
+   "x": 1,
+   "y": 3,
+   "mood": 2,
+   "title": false,
+   "fr": "Quels sont les arguments contre l'utilitarisme ?",
+   "en": "What are the arguments against utilitarianism?"
+  },
+  {
+   "id": 47,
+   "x": 3,
+   "y": 3,
+   "mood": 1,
+   "title": false,
+   "fr": "Si tu mourais aujourd'hui, quel serait ton plus grand regret ?",
+   "en": "If you died today, what would be your biggest regret?"
+  },
+  {
+   "id": 48,
+   "x": -3,
+   "y": 2,
+   "mood": 2,
+   "title": false,
+   "fr": "Quelles questions aimes-tu poser pour mieux comprendre une autre personne ?",
+   "en": "What questions do you like to ask to better understand another person?"
+  },
+  {
+   "id": 49,
+   "x": 4,
+   "y": -3,
+   "mood": 2,
+   "title": false,
+   "fr": "Penses-tu que l'identité existe ou qu'elle n'est qu'un sentiment qui naît pour rendre cohérente notre histoire personnelle ?",
+   "en": "Do you think that identity exists, or is it just a feeling arising to make our personal history coherent?"
+  },
+  {
+   "id": 50,
+   "x": -4,
+   "y": -3,
+   "mood": 2,
+   "title": false,
+   "fr": "Qu'est-ce que le genre ?",
+   "en": "What is gender?"
+  },
+  {
+   "id": 51,
+   "x": -3,
+   "y": 4,
+   "mood": 2,
+   "title": false,
+   "fr": "Que feraient les humains s'ils n'avaient plus besoin de travailler ?",
+   "en": "What would humans do if they no longer needed to work?"
+  },
+  {
+   "id": 52,
+   "x": -3,
+   "y": -4,
+   "mood": 1,
+   "title": false,
+   "fr": "Que ressens-tu en ce moment ?",
+   "en": "What's your feeling right now?"
+  },
+  {
+   "id": 53,
+   "x": 4,
+   "y": -1,
+   "mood": 2,
+   "title": false,
+   "fr": "Tu découvres un gène corrélé à 90% avec les homicides. Que fais-tu ?",
+   "en": "You discover a gene that's 90% correlated with homicide. What do you do?"
+  },
+  {
+   "id": 54,
+   "x": 4,
+   "y": -2,
+   "mood": 1,
+   "title": false,
+   "fr": "Es-tu déjà tombé amoureux ?",
+   "en": "Have you ever fallen in love?"
+  },
+  {
+   "id": 55,
+   "x": -1,
+   "y": 4,
+   "mood": 1,
+   "title": false,
+   "fr": "Pourquoi es-tu monogame ?",
+   "en": "Why are you monogamous?"
+  },
+  {
+   "id": 56,
+   "x": -1,
+   "y": -4,
+   "mood": 1,
+   "title": false,
+   "fr": "Pourrais-tu avoir une relation polyamoureuse ?",
+   "en": "Could you have a polyamorous relationship?"
+  },
+  {
+   "id": 57,
+   "x": -4,
+   "y": 0,
+   "mood": 1,
+   "title": false,
+   "fr": "Qu'est-ce qui te rend triste à propos de tes interactions avec d'autres humains ?",
+   "en": "What makes you sad about your interaction with other humans?"
+  },
+  {
+   "id": 58,
+   "x": 1,
+   "y": 4,
+   "mood": 1,
+   "title": false,
+   "fr": "Quel est l'un de tes moments de bonheur les plus profonds ?",
+   "en": "What is one of your deepest moments of happiness?"
+  },
+  {
+   "id": 59,
+   "x": -3,
+   "y": 5,
+   "mood": 1,
+   "title": false,
+   "fr": "Quel est l'un de tes moments de tristesse les plus profonds ?",
+   "en": "What is one of your deepest moments of sadness?"
+  },
+  {
+   "id": 60,
+   "x": 4,
+   "y": 2,
+   "mood": 1,
+   "title": false,
+   "fr": "Quelle est la dernière fois que tu as pleuré ? (et que tu es okay de partager)",
+   "en": "When was the last time you cried? (and that you are okay to share)"
+  },
+  {
+   "id": 61,
+   "x": -4,
+   "y": 2,
+   "mood": 1,
+   "title": false,
+   "fr": "Quelle est une erreur dans tes relations amoureuses dont tu as appris et que tu veux partager ?",
+   "en": "What is one mistake in your relationships that you have learned from and want to share?"
+  },
+  {
+   "id": 62,
+   "x": -4,
+   "y": 4,
+   "mood": 1,
+   "title": false,
+   "fr": "Sur quoi es-tu inquiet.e du jugement des autres ?",
+   "en": "What are you afraid others might judge you about?"
+  },
+  {
+   "id": 63,
+   "x": 5,
+   "y": -4,
+   "mood": 1,
+   "title": false,
+   "fr": "Te demandes-tu comment l'un de tes traits physiques est perçu ?",
+   "en": "Are you wondering how one of your physical traits is perceived?"
+  },
+  {
+   "id": 64,
+   "x": -5,
+   "y": -4,
+   "mood": 1,
+   "title": false,
+   "fr": "Est-ce que tu te considères comme quelqu'un qui change beaucoup ?",
+   "en": "Are you someone that changes a lot?"
+  },
+  {
+   "id": 65,
+   "x": 3,
+   "y": -3,
+   "mood": 3,
+   "title": false,
+   "fr": "Dans quel endroit aurais-tu aimé rester plus longtemps ?",
+   "en": "Where do you wish you stayed longer?"
+  },
+  {
+   "id": 66,
+   "x": 0,
+   "y": 4,
+   "mood": 2,
+   "title": false,
+   "fr": "Pourquoi n'a-t-on pas rencontré de vie extra-terrestre ?",
+   "en": "Why have we not encountered extraterrestrial life yet?"
+  },
+  {
+   "id": 67,
+   "x": 1,
+   "y": -4,
+   "mood": 0,
+   "title": false,
+   "fr": "Qu'est-ce qui t'apporte de la joie dans un jour typique ?",
+   "en": "What brings you joy in a typical day?"
+  },
+  {
+   "id": 69,
+   "x": 0,
+   "y": -4,
+   "mood": 2,
+   "title": false,
+   "fr": "Que penses-tu des champignons ?",
+   "en": "What do you think about mushrooms?"
+  },
+  {
+   "id": 70,
+   "x": -2,
+   "y": -5,
+   "mood": 1,
+   "title": false,
+   "fr": "Quand es-tu passé le plus près de la mort ?",
+   "en": "When did you come closest to death?"
+  },
+  {
+   "id": 71,
+   "x": -1,
+   "y": -3,
+   "mood": 3,
+   "title": false,
+   "fr": "Quel changement majeur as-tu vécu dans les 12 derniers mois ?",
+   "en": "What major change have you experienced in the last 12 months?"
+  },
+  {
+   "id": 72,
+   "x": 5,
+   "y": -1,
+   "mood": 1,
+   "title": false,
+   "fr": "Quel endroit te rend nostalgique ?",
+   "en": "What place makes you nostalgic?"
+  },
+  {
+   "id": 73,
+   "x": -4,
+   "y": 3,
+   "mood": 0,
+   "title": false,
+   "fr": "Quel est un de tes souvenirs d'enfance les plus chers ?",
+   "en": "What is one childhood memory you hold dear?"
+  },
+  {
+   "id": 74,
+   "x": 3,
+   "y": -4,
+   "mood": 0,
+   "title": false,
+   "fr": "Quel est un endroit qui te plait dans ta ville natale ?",
+   "en": "What’s a place you like in your hometown?"
+  },
+  {
+   "id": 75,
+   "x": 2,
+   "y": 4,
+   "mood": 2,
+   "title": false,
+   "fr": "Quelles sont les questions maximalement intéressantes ?",
+   "en": "What are maximally interesting questions?"
+  },
+  {
+   "id": 76,
+   "x": -5,
+   "y": -5,
+   "mood": 0,
+   "title": false,
+   "fr": "Quel type d'aventures préfères-tu ? Les personnes, les endroits, les cultures, le savoir ?",
+   "en": "What kind of adventures do you prefer? People, places, cultures, knowledge or something else?"
+  },
+  {
+   "id": 77,
+   "x": 4,
+   "y": 4,
+   "mood": 2,
+   "title": false,
+   "fr": "D’où vient la beauté ?",
+   "en": "Where does beauty come from?"
+  },
+  {
+   "id": 78,
+   "x": -3,
+   "y": 0,
+   "mood": 3,
+   "title": false,
+   "fr": "Qu'est-ce que ton toi de 10 ans dirait de ta vie actuellement ?",
+   "en": "What would the 10-year-old-you say about your life now?"
+  },
+  {
+   "id": 79,
+   "x": -5,
+   "y": 1,
+   "mood": 1,
+   "title": false,
+   "fr": "Qu'est-ce qui te rend triste au cours d'une journée normale ?",
+   "en": "What brings you sadness on a typical day?"
+  },
+  {
+   "id": 80,
+   "x": 5,
+   "y": -3,
+   "mood": 0,
+   "title": false,
+   "fr": "Quel est quelque chose de scientifique qui t'émerveille ?",
+   "en": "What is something scientific that amazes you?"
+  },
+  {
+   "id": 82,
+   "x": 2,
+   "y": 5,
+   "mood": 1,
+   "title": false,
+   "fr": "Quelle est ta relation avec tes parents ?",
+   "en": "What is your relationship with your parents?"
+  },
+  {
+   "id": 83,
+   "x": 2,
+   "y": -5,
+   "mood": 1,
+   "title": false,
+   "fr": "Quelle est une des actions les plus risquées que tu aies réalisées ?",
+   "en": "What is one of the riskiest actions you have taken?"
+  },
+  {
+   "id": 84,
+   "x": 1,
+   "y": -3,
+   "mood": 3,
+   "title": false,
+   "fr": "Si tu devais ne pas être un humain, que serais-tu ?",
+   "en": "If you were not to be a human, what would you be?"
+  },
+  {
+   "id": 85,
+   "x": -3,
+   "y": 3,
+   "mood": 3,
+   "title": false,
+   "fr": "Comment ta vie changerait si tu avais un revenu universel de base de 1000CHF par mois ?",
+   "en": "How would your life change if you had a universal basic income of $1000 per month?"
+  },
+  {
+   "id": 86,
+   "x": -4,
+   "y": -5,
+   "mood": 2,
+   "title": false,
+   "fr": "Devrait-on interdire la majorité des publicités ?",
+   "en": "Should we ban the majority of advertisements?"
+  },
+  {
+   "id": 87,
+   "x": -5,
+   "y": -2,
+   "mood": 2,
+   "title": false,
+   "fr": "Entrerais-tu dans un téléporteur ?",
+   "en": "Would you go into a teleporter?"
+  },
+  {
+   "id": 88,
+   "x": -2,
+   "y": 5,
+   "mood": 2,
+   "title": false,
+   "fr": "La sobriété est-elle la solution à nos problèmes environnementaux ?",
+   "en": "Is sobriety the solution to our environmental problems?"
+  },
+  {
+   "id": 89,
+   "x": 5,
+   "y": 4,
+   "mood": 1,
+   "title": false,
+   "fr": "Qu'est-ce que tu penses être ta plus grande réussite ?",
+   "en": "What do you think is your best achievement?"
+  },
+  {
+   "id": 90,
+   "x": 5,
+   "y": 0,
+   "mood": 2,
+   "title": false,
+   "fr": "Si quelqu'un souffre loin, devrions-nous nous en soucier moins ?",
+   "en": "If someone suffers far away, does it mean that we should care less?"
+  },
+  {
+   "id": 91,
+   "x": 4,
+   "y": -4,
+   "mood": 3,
+   "title": false,
+   "fr": "Si tu avais un milliard d'euros, que ferais-tu ?",
+   "en": "If you had a billion dollars, what would you do?"
+  },
+  {
+   "id": 92,
+   "x": -4,
+   "y": -2,
+   "mood": 3,
+   "title": false,
+   "fr": "Si tu devais recommencer ta vie en te laissant quelques conseils, que seraient-ils ?",
+   "en": "If you had to start your life over with some advice, what would it be?"
+  },
+  {
+   "id": 93,
+   "x": -2,
+   "y": -4,
+   "mood": 3,
+   "title": false,
+   "fr": "Si tu étais dictateur·ice du monde, quelle est la première mesure que tu mettrais en place ?",
+   "en": "If you were dictator of the world, what is the first measure you would put in place?"
+  },
+  {
+   "id": 95,
+   "x": 4,
+   "y": 1,
+   "mood": 3,
+   "title": false,
+   "fr": "Si tu pouvais savoir une chose à propos du futur, qu'est-ce que ce serait ?",
+   "en": "If you could know one thing about the future, what would it be?"
+  },
+  {
+   "id": 96,
+   "x": -4,
+   "y": 1,
+   "mood": 3,
+   "title": false,
+   "fr": "Y a-t-il une façon dont tu aimerais que le monde soit meilleur ?",
+   "en": "Is there a way in which you would like the world to be better?"
+  },
+  {
+   "id": 97,
+   "x": 2,
+   "y": -4,
+   "mood": 3,
+   "title": false,
+   "fr": "À quoi ressemble un monde avec des consciences digitales ?",
+   "en": "What does a world with digital minds look like?"
+  },
+  {
+   "id": 98,
+   "x": -5,
+   "y": 0,
+   "mood": 2,
+   "title": false,
+   "fr": "Doit-on sortir du capitalisme ?",
+   "en": "Should we get out of capitalism?"
+  },
+  {
+   "id": 100,
+   "x": 4,
+   "y": 3,
+   "mood": 3,
+   "title": false,
+   "fr": "Quel est un risque peu probable mais grand que tu devrais peut-être prendre en compte ?",
+   "en": "What is a tail risk that you should maybe consider?"
+  },
+  {
+   "id": 101,
+   "x": -5,
+   "y": -3,
+   "mood": 0,
+   "title": false,
+   "fr": "Qu'est-ce qui te fait rester éveillé la nuit ?",
+   "en": "What keeps you up at night?"
+  },
+  {
+   "id": 102,
+   "x": -3,
+   "y": -5,
+   "mood": 0,
+   "title": false,
+   "fr": "Quel est un cadeau qui t'a fait très plaisir ?",
+   "en": "What is one gift that made you very happy?"
+  },
+  {
+   "id": 103,
+   "x": 1,
+   "y": -5,
+   "mood": 2,
+   "title": false,
+   "fr": "Comment pourrait-on rendre internet profitable sans vendre de données ?",
+   "en": "How could we make the internet profitable without selling data?"
+  },
+  {
+   "id": 104,
+   "x": 5,
+   "y": 2,
+   "mood": 2,
+   "title": false,
+   "fr": "Quel est le plus grand problème de ton domaine d'expertise ?",
+   "en": "What is the biggest issue in your area of expertise?"
+  },
+  {
+   "id": 105,
+   "x": 4,
+   "y": -5,
+   "mood": 1,
+   "title": false,
+   "fr": "Y a-t-il une chose que tu n'as jamais dite à personne ?",
+   "en": "Is there something you never said to anybody?"
+  },
+  {
+   "id": 106,
+   "x": -5,
+   "y": 3,
+   "mood": 2,
+   "title": false,
+   "fr": "Comment ta relation avec la religion a-t-elle évolué ?",
+   "en": "How did your relationship with religion change over time?"
+  },
+  {
+   "id": 107,
+   "x": 3,
+   "y": 4,
+   "mood": 3,
+   "title": false,
+   "fr": "Si des aliens débarquaient sur Terre, que trouveraient-ils le plus bizarre ?",
+   "en": "If aliens landed on Earth, what would they find most bizarre?"
+  },
+  {
+   "id": 142,
+   "x": 2,
+   "y": -3,
+   "mood": 1,
+   "title": false,
+   "fr": "Quelle est ta part d'obscurité ?",
+   "en": "What's your part of darkness?"
+  },
+  {
+   "id": 143,
+   "x": -5,
+   "y": 5,
+   "mood": 1,
+   "title": false,
+   "fr": "Y a-t-il quelque chose à propos de toi que tu penses être difficile à comprendre ?",
+   "en": "What is one thing about you that you expect most people not to understand?"
+  },
+  {
+   "id": 144,
+   "x": -6,
+   "y": -5,
+   "mood": 1,
+   "title": false,
+   "fr": "Quelle est une chose sur laquelle tu as changé d'avis ?",
+   "en": "What is something on which you changed your mind?"
+  },
+  {
+   "id": 146,
+   "x": 0,
+   "y": -5,
+   "mood": 0,
+   "title": false,
+   "fr": "Y a-t-il quelque chose de surprenant que tu as appris récemment ?",
+   "en": "What is something you recently learned and were surprised about?"
+  },
+  {
+   "id": 148,
+   "x": -5,
+   "y": -6,
+   "mood": 1,
+   "title": true,
+   "fr": "<big>Vent Frais\n\nPar Diego Dorn & Alexandre Variengien\n\nDétails sur vent-frais.therandom.space",
+   "en": "<big>Vent Frais\n\nBy Diego Dorn & Alexandre Variengien\n\nFind more at vent-frais.therandom.space"
+  }
+ ],
+ "board": [0, 2, 0, 2, 0, 2, 1, 3, 2, 0, 3, 2, 1, 3, 2, 1, 3, 0, 1, 3, 2, 3, 0, 2, 1, 3, 2, 3, 0, 2, 1, 2, 2, 3, 2, 1, 3, 1, 3, 0, 3, 0, 3, 1, 3, 0, 3, 1, 0, 2, 1, 0, 2, 0, 1, 3, 0, 2, 1, 2, 1, 3, 0, 2, 3, 1, 2, 1, 0, 1, 3, 1, 2, 0, 3, 0, 3, 1, 2, 0, 1, 0, 1, 0, 2, 0, 2, 3, 0, 3, 1, 3, 2, 0, 1, 2, 0, 2, 3, 2, 3, 1, 3, 0, 3, 2, 0, 2, 1, 3, 2, 3, 1, 0, 1, 3, 0, 2, 0, 3, 1, 0, 3, 0, 2, 1, 0, 1, 0, 2, 3, 2, 1, 3, 2, 1, 2, 1, 0, 1, 0, 2, 3, 0, 2, 1, 0, 1, 3, 1, 0, 2, 3, 2, 1, 2, 3, 0, 2, 3, 0, 3, 2, 3, 1, 2, 3, 1, 2, 1, 3, 0, 1, 2, 1, 0, 1, 2, 0, 2, 0, 3, 1, 0, 1, 2, 0, 1, 3, 0, 2, 1, 3, 0, 1, 3, 1, 2, 0, 1, 2, 1, 2, 3, 2, 1, 3, 0, 0, 1, 3, 1, 3, 1, 2, 0, 3, 0, 1, 2, 0, 2, 1, 3, 3, 0, 1, 2, 0, 3, 0, 3, 0, 2, 0, 1, 3, 0, 3, 2, 1, 2, 0, 3, 1, 2, 3, 0, 3, 0, 1, 2, 1, 2, 1, 0]
+}
