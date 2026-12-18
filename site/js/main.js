@@ -478,7 +478,7 @@ async function showCoasts(shown) {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 2;
     ctx.lineJoin = "round";
     ctx.strokeStyle = `rgb(255 255 255 / ${0.75 * wind.dim})`;
     ctx.beginPath();
