@@ -135,6 +135,7 @@ function applyTexts() {
   }
   for (const element of document.querySelectorAll("[data-label]")) {
     element.setAttribute("aria-label", texts[element.dataset.label]);
+    if (element.matches("button")) element.title = texts[element.dataset.label];
   }
   for (const button of document.querySelectorAll("[data-language]")) {
     button.setAttribute("aria-pressed", button.dataset.language === language);

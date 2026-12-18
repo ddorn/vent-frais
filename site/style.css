@@ -235,18 +235,30 @@ body:not(.ready) #coasts {
   display: none;
 }
 
-/* A switch that stays in the background. */
+/* A switch that stays in the background, in the corner. */
 .quiet {
-  align-self: center;
-  border-color: transparent;
-  color: var(--ink-soft);
-  font-size: 0.85rem;
-  padding: 0.45em 0.95em;
+  position: absolute;
+  right: calc(var(--gap) + env(safe-area-inset-right));
+  bottom: calc(var(--gap) + env(safe-area-inset-bottom) + 7px);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  background: rgb(1 19 44 / 0.88);
+  color: rgb(195 206 224 / 0.75);
+  padding: 0;
+  transition: border-color 150ms, color 150ms;
+}
+
+.quiet:hover,
+.quiet[aria-pressed="true"] {
+  color: var(--ink);
 }
 
 .quiet[aria-pressed="true"] {
   border-color: var(--line);
-  color: var(--ink);
 }
 
 /* ---- Open card */
