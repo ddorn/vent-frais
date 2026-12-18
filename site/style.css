@@ -200,21 +200,6 @@ button {
   pointer-events: auto;
 }
 
-.dock .hint {
-  max-width: 36ch;
-  border-radius: 1.4em;
-  background: rgb(1 19 44 / 0.88);
-  padding: 0.45em 1.1em;
-  pointer-events: none;
-  text-wrap: balance;
-}
-
-.played .hint,
-.dock:not([data-state="map"]) .hint,
-body:not(.ready) .hint {
-  display: none;
-}
-
 .status:empty {
   display: none;
 }
@@ -244,8 +229,24 @@ body:not(.ready) .hint {
   cursor: default;
 }
 
-.dock[data-state="map"] #close {
+.dock[data-state="map"] #close,
+.dock:not([data-state="map"]) #coasts,
+body:not(.ready) #coasts {
   display: none;
+}
+
+/* A switch that stays in the background. */
+.quiet {
+  align-self: center;
+  border-color: transparent;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  padding: 0.45em 0.95em;
+}
+
+.quiet[aria-pressed="true"] {
+  border-color: var(--line);
+  color: var(--ink);
 }
 
 /* ---- Open card */
@@ -424,9 +425,35 @@ body:not(.ready) .hint {
   }
 }
 
+@media (max-width: 400px) {
+  .brand img {
+    display: none;
+  }
+
+  .brand {
+    padding-left: 12px;
+  }
+}
+
+@media (max-width: 350px) {
+  .top {
+    gap: 6px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .brand h1 {
+    font-size: 1.1rem;
+  }
+
+  .top nav {
+    font-size: 0.8rem;
+    gap: 4px;
+  }
+}
+
 @media (max-height: 560px) {
-  .brand p,
-  .hint {
+  .brand p {
     display: none;
   }
 

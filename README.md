@@ -46,7 +46,7 @@ To see an example of usage, see [script.sh](./script.sh).
 
 ## Website
 
-The website in [site/](./site) shows a map of the wind around the whole Earth, in one piece, drawn like the backs of the cards side by side, without their logos, and gently moving. Tapping it cuts the card of that place out of the wind and flips it to show its question.
+The website in [site/](./site) shows a map of the wind around the whole Earth, in one piece, drawn like the backs of the cards side by side, without their logos, and gently moving. Tapping it cuts the card of that place out of the wind and flips it to show its question. Each card has its own address, and a button draws the coasts of the continents over the wind.
 It is a static site, deployed to GitHub Pages by [a workflow](./.github/workflows/pages.yml) on each push to `master`.
 
 The map of the site is not the one of the printed deck, which only covers a part of the Earth: it is a deck of square cards of equal area that cover the whole Earth, with the north up, and with dots and dashes generated the same way. It is made from the CSV of the questions, then exported to the data of the site:
@@ -64,7 +64,7 @@ A printed deck can be exported too, to `site/data/deck/`, and seen with `?map=de
 ```
 
 Other things can be added to the address:
-- `land` makes the land a little lighter under the wind, and `coast` draws the coasts over it.
+- `land` makes the land a little lighter under the wind.
 - `lab` shows a panel to tune the movement of the wind.
 
 To see the site locally:

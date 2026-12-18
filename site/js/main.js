@@ -8,7 +8,7 @@ const SOURCE = "https://github.com/ddorn/vent-frais";
 const TEXTS = {
   en: {
     tagline: "A deck of questions to spark discussions.",
-    hint: "This wind is made of cards. Tap it to turn one over.",
+    continents: "Continents",
     about: "The game",
     closeAbout: "Close",
     draw: "Draw a card",
@@ -17,6 +17,7 @@ const TEXTS = {
     language: "Language",
     loading: "Loading the wind…",
     failed: "The wind could not be displayed: this browser does not support WebGL 2.",
+    failedLoading: "The wind could not be loaded. Check your connection, then reload the page.",
     cover: (count) => `Cover the ${count} cards I turned over`,
     aboutBody: (count) => `
       <p>Vent Frais, “fresh wind” in French, is a deck of ${count} questions made to spark
@@ -37,7 +38,7 @@ const TEXTS = {
   },
   fr: {
     tagline: "Un jeu de questions pour lancer des discussions.",
-    hint: "Ce vent est fait de cartes. Touche-le pour en retourner une.",
+    continents: "Continents",
     about: "Le jeu",
     closeAbout: "Fermer",
     draw: "Tirer une carte",
@@ -46,6 +47,7 @@ const TEXTS = {
     language: "Langue",
     loading: "Le vent se lève…",
     failed: "Le vent ne peut pas s’afficher : ce navigateur ne gère pas WebGL 2.",
+    failedLoading: "Le vent n’a pas pu être chargé. Vérifie ta connexion, puis recharge la page.",
     cover: (count) =>
       count > 1 ? `Recouvrir les ${count} cartes que j’ai retournées` : "Recouvrir la carte que j’ai retournée",
     aboutBody: (count) => `
@@ -78,6 +80,7 @@ const backCanvas = $(".side.back");
 const frontCanvas = $(".side.front");
 const drawButton = $("#draw");
 const coverButton = $("#cover");
+const coastButton = $("#coasts");
 const status = $("#status");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -92,6 +95,8 @@ let logos;
 let language = stored("language") in TEXTS ? stored("language") : browserLanguage();
 let openCell = null;
 let busy = false;
+/** Whether the address changed during a sequence of animations, see followAddress. */
+let addressChanged = false;
 /** The view to go back to when the open card is closed. */
 let viewBefore = null;
 /** Ids of the cards that were turned over. */
@@ -138,8 +143,7 @@ function applyTexts() {
 
   if (!deck) return;
   $("#about-body").innerHTML = texts.aboutBody(playable().length);
-  coverButton.textContent = texts.cover(turned.size);
-  coverButton.hidden = turned.size === 0;
+  showTurnedCount();
   showCardTexts();
 }
 
@@ -155,9 +159,15 @@ function showCardTexts() {
 const playable = () => deck.cards.filter((c) => !c.title);
 const cellOf = (card) => deck.cellAt(card.x, card.y);
 
+function showTurnedCount() {
+  coverButton.textContent = TEXTS[language].cover(turned.size);
+  coverButton.hidden = turned.size === 0;
+}
+
 function rememberTurned(card) {
   turned.add(card.id);
   store("turned", JSON.stringify([...turned]));
+  showTurnedCount();
 }
 
 /** Where the open card goes: between the header and the dock. */
@@ -202,7 +212,6 @@ async function reveal(cell) {
 /** Cut the card of a cell out of the wind, lift it and turn it over. */
 async function openCard(cell) {
   wind.interactive = false;
-  document.body.classList.add("played");
   if (!wind.atRest(cell)) await reveal(cell);
 
   openCell = cell;
@@ -216,7 +225,6 @@ async function openCard(cell) {
   putCardOnMap(layout);
   wind.hidden = cell;
   wind.setDim(0.3);
-  history.replaceState(null, "", `#${cell.card.id}`);
 
   cardElement.getBoundingClientRect(); // The card starts from the map.
   cardElement.classList.remove("instant");
@@ -238,7 +246,6 @@ async function closeCard() {
   wind.interactive = true;
   dock.dataset.state = "map";
   drawButton.textContent = TEXTS[language].draw;
-  history.replaceState(null, "", location.pathname + location.search);
 }
 
 /** Run a sequence of animations, ignoring the actions that arrive meanwhile. */
@@ -250,6 +257,32 @@ async function sequence(steps) {
   } finally {
     busy = false;
   }
+  if (addressChanged) followAddress();
+}
+
+// Each card has its address, with its id after the #, and the wind has the
+// address without one. Opening and closing a card adds to the history of the
+// browser, so that its back button goes back to what was shown before.
+
+const cardInAddress = () => deck.cards.find((c) => `#${c.id}` === location.hash) ?? null;
+
+/** Put the open card, or the wind, in the address. */
+function showInAddress() {
+  const hash = openCell ? `#${openCell.card.id}` : "";
+  if (location.hash !== hash) history.pushState(null, "", location.pathname + location.search + hash);
+}
+
+/** Show what the address says, after the back or forward button of the browser. */
+function followAddress() {
+  addressChanged = busy;
+  if (busy) return;
+  const card = cardInAddress();
+  if (card === (openCell?.card ?? null)) return;
+  sequence(async () => {
+    if (openCell) await closeCard();
+    if (card) await diveTo(cellOf(card));
+    else viewBefore = null;
+  });
 }
 
 /** A card that was not turned over yet, as long as there is one. */
@@ -276,13 +309,18 @@ async function diveTo(cell) {
 }
 
 /** Open the card of a cell. From far, the view dives to it first. */
-const pick = (cell) => sequence(() => (wind.far() ? diveTo(cell) : openCard(cell)));
+const pick = (cell) =>
+  sequence(async () => {
+    await (wind.far() ? diveTo(cell) : openCard(cell));
+    showInAddress();
+  });
 
 const draw = () =>
   sequence(async () => {
     const cell = nextCard();
     if (openCell) await closeCard();
     await diveTo(cell);
+    showInAddress();
     drawButton.focus({ preventScroll: true });
   });
 
@@ -292,6 +330,8 @@ const close = () =>
     const back = viewBefore;
     viewBefore = null;
     await closeCard();
+    showInAddress();
+    drawButton.focus({ preventScroll: true });
     if (back) await wind.flyTo(back);
   });
 
@@ -311,7 +351,9 @@ function listen() {
   wind.onTap = (cell) => {
     if (cell.card) pick(cell);
   };
+  addEventListener("popstate", followAddress);
   drawButton.addEventListener("click", draw);
+  coastButton.addEventListener("click", () => showCoasts(coastButton.getAttribute("aria-pressed") !== "true"));
   $("#close").addEventListener("click", close);
   coverButton.addEventListener("click", cover);
 
@@ -386,28 +428,52 @@ function setupLab() {
   document.body.append(lab);
 }
 
+// ---- Land
+
+let land = null;
+const loadLand = () => (land ??= fetch(`${directory}/land.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))));
+
 /**
  * With ?land in the address, the land of the Earth is a little lighter under
- * the wind. With ?coast, its coasts are drawn over the wind.
+ * the wind. A color can be given to try it, as in ?land=10315c.
  */
 async function setupLand() {
-  if (!parameters.has("land") && !parameters.has("coast")) return;
-  const { land, coast: lines } = await fetch(`${directory}/land.json`).then((r) => r.json());
-  // A color can be given to try it, as in ?land=10315c.
-  const color = /^[0-9a-f]{6}$/i.test(parameters.get("land") ?? "") ? `#${parameters.get("land")}` : undefined;
-  if (parameters.has("land")) wind.showLand(land, color);
-  if (!parameters.has("coast")) return;
-  const overlay = document.createElement("canvas");
-  overlay.className = "coast";
-  canvas.after(overlay);
-  const ctx = overlay.getContext("2d");
+  if (!parameters.has("land")) return;
+  const color = /^[0-9a-f]{6}$/i.test(parameters.get("land")) ? `#${parameters.get("land")}` : undefined;
+  wind.showLand((await loadLand()).land, color);
+}
+
+const coastCanvas = document.createElement("canvas");
+coastCanvas.className = "coast";
+let coastFrame = null;
+
+/** Draw the coasts of the Earth over the wind, or stop drawing them. */
+async function showCoasts(shown) {
+  coastButton.setAttribute("aria-pressed", shown);
+  store("coasts", shown ? "1" : "");
+  cancelAnimationFrame(coastFrame);
+  coastCanvas.remove();
+  if (!shown) return;
+
+  let lines;
+  try {
+    lines = (await loadLand()).coast;
+  } catch (error) {
+    console.error(error);
+    land = null;
+    coastButton.setAttribute("aria-pressed", false);
+    return;
+  }
+  if (coastButton.getAttribute("aria-pressed") !== "true") return;
+  canvas.after(coastCanvas);
+  const ctx = coastCanvas.getContext("2d");
 
   const frame = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const { width, height } = wind;
-    if (overlay.width !== Math.round(width * dpr) || overlay.height !== Math.round(height * dpr)) {
-      overlay.width = Math.round(width * dpr);
-      overlay.height = Math.round(height * dpr);
+    if (coastCanvas.width !== Math.round(width * dpr) || coastCanvas.height !== Math.round(height * dpr)) {
+      coastCanvas.width = Math.round(width * dpr);
+      coastCanvas.height = Math.round(height * dpr);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -417,19 +483,18 @@ async function setupLand() {
     ctx.beginPath();
     for (const shift of wind.shifts()) {
       for (const line of lines) {
-        let drawing = false;
         for (let i = 0; i < line.length; i += 2) {
-          const [x, y, visible] = wind.toScreen(line[i], line[i + 1], shift);
-          if (visible && drawing) ctx.lineTo(x, y);
-          else if (visible) ctx.moveTo(x, y);
-          drawing = visible;
+          const [x, y] = wind.toScreen(line[i], line[i + 1], shift);
+          if (i) ctx.lineTo(x, y);
+          else ctx.moveTo(x, y);
         }
       }
     }
     ctx.stroke();
-    requestAnimationFrame(frame);
+    coastFrame = requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  cancelAnimationFrame(coastFrame);
+  coastFrame = requestAnimationFrame(frame);
 }
 
 // ---- Start
@@ -439,14 +504,30 @@ async function start() {
   status.textContent = TEXTS[language].loading;
   try {
     deck = await loadDeck(directory);
+  } catch (error) {
+    console.error(error);
+    status.textContent = TEXTS[language].failedLoading;
+    return;
+  }
+  try {
     wind = new Wind(canvas, deck);
   } catch (error) {
     console.error(error);
     status.textContent = TEXTS[language].failed;
-    if (deck) applyTexts();
+    applyTexts();
     return;
   }
-  [logos] = await Promise.all([wind.logos, document.fonts.load('30px "Arbutus Slab"')]);
+  try {
+    [logos] = await Promise.all([wind.logos, document.fonts.load('30px "Arbutus Slab"')]);
+  } catch (error) {
+    console.error(error);
+    status.textContent = TEXTS[language].failedLoading;
+    return;
+  }
+  // A phone can take the graphics away from a page left in the background:
+  // when it gives them back, the page starts again where it was.
+  canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+  canvas.addEventListener("webglcontextrestored", () => location.reload());
 
   try {
     const ids = new Set(JSON.parse(stored("turned") ?? "[]"));
@@ -460,16 +541,14 @@ async function start() {
   applyTexts();
   setupLab();
   setupLand();
+  if (stored("coasts")) showCoasts(true);
   listen();
   drawButton.disabled = false;
   document.body.classList.add("ready");
   wind.intro();
 
-  const linked = deck.cards.find((c) => `#${c.id}` === location.hash);
-  if (linked) {
-    const cell = cellOf(linked);
-    await sequence(() => diveTo(cell));
-  }
+  const linked = cardInAddress();
+  if (linked) await sequence(() => diveTo(cellOf(linked)));
 }
 
 start();

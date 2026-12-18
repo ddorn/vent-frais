@@ -10,10 +10,15 @@ export const STRIDE = 9;
  * @param {string} directory  Where the files written by export_web.py are.
  */
 export async function loadDeck(directory) {
+  const load = async (file, kind) => {
+    const response = await fetch(`${directory}/${file}`);
+    if (!response.ok) throw new Error(`${file}: ${response.status}`);
+    return response[kind]();
+  };
   const [deck, buffer, wind] = await Promise.all([
-    fetch(`${directory}/deck.json`).then((r) => r.json()),
-    fetch(`${directory}/shapes.bin`).then((r) => r.arrayBuffer()),
-    fetch(`${directory}/wind.bin`).then((r) => r.arrayBuffer()),
+    load("deck.json", "json"),
+    load("shapes.bin", "arrayBuffer"),
+    load("wind.bin", "arrayBuffer"),
   ]);
   const { left, bottom, width, height, wrap } = deck.layout;
 
