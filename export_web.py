@@ -9,7 +9,7 @@ and the shapes. WIND_FILE and SCALE are the ones used to generate the shapes
 of the deck with `cards.py shapes`. QUESTIONS_CSV provides the French text,
 the ID and the mood of each card, matched to the deck through the English text.
 
-Four files are written in site/data/world/ for a deck made by world_deck.py,
+Five files are written in site/data/world/ for a deck made by world_deck.py,
 and in site/data/deck/ for a printed deck:
 
 - deck.json: the questions (id, position, mood, fr, en), the palettes, the
@@ -25,6 +25,9 @@ and in site/data/deck/ for a printed deck:
   Natural Earth (GEOJSON, public domain, naturalearthdata.com): "land" has
   its outlines, to fill, and "coast" its coasts, to draw. Each is a list of
   lines, each a flat list x, y, x, y…
+- land.png: the same land as a small grey picture of the map, white on
+  land, LAND_RESOLUTION pixels per cell, with the top of the map on its
+  first row.
 
 The logo of each mood is written in site/img/.
 
@@ -50,6 +53,7 @@ import argparse
 import json
 import random as rd
 import struct
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -72,6 +76,9 @@ COORD_MARGIN = 0.125
 # Land: detail kept, in degrees, and how far outside the map it is still exported, in cards.
 COAST_TOLERANCE = 0.04
 COAST_MARGIN = 0.4
+# Pixels per cell of land.png, and samples per pixel along x and y, to smooth its coasts.
+LAND_RESOLUTION = 24
+LAND_SAMPLES = 4
 R_MAX = 0.064
 WIND_MAX = 25.0
 
@@ -316,6 +323,48 @@ def export_land(geojson: dict, layout: Layout) -> dict:
     return {'land': land, 'coast': coast}
 
 
+def land_picture(outlines: list[list[float]], layout: Layout) -> np.ndarray:
+    """The inside of the outlines of export_land, as a grey picture of the map.
+
+    Outlines inside others are lakes: a point is on land when it is inside an
+    odd number of outlines. Returns u8 values, 255 on land, row 0 at the top.
+    """
+    scale = LAND_RESOLUTION * LAND_SAMPLES
+    width, height = layout.width * scale, layout.height * scale
+    # Along each row of samples, where it goes in or out of an outline.
+    crossings = np.zeros((height, width + 1), np.int32)
+    for outline in outlines:
+        points = np.array(outline).reshape(-1, 2)
+        x0 = (points[:, 0] - layout.left) * scale
+        y0 = (layout.bottom + layout.height - points[:, 1]) * scale
+        x1, y1 = np.roll(x0, -1), np.roll(y0, -1)
+        # Rows whose middle, at row + 0.5, is between the ends of a side.
+        first = np.clip(np.ceil(np.minimum(y0, y1) - 0.5).astype(int), 0, height)
+        last = np.clip(np.ceil(np.maximum(y0, y1) - 0.5).astype(int), 0, height)
+        counts = last - first
+        side = np.repeat(np.arange(len(points)), counts)
+        rows = first[side] + np.arange(counts.sum()) - np.repeat(np.cumsum(counts) - counts, counts)
+        x = x0[side] + (rows + 0.5 - y0[side]) * (x1[side] - x0[side]) / (y1[side] - y0[side])
+        np.add.at(crossings, (rows, np.clip(np.ceil(x - 0.5).astype(int), 0, width)), 1)
+    inside = np.cumsum(crossings[:, :width], axis=1) % 2
+    shape = (layout.height * LAND_RESOLUTION, LAND_SAMPLES, layout.width * LAND_RESOLUTION, LAND_SAMPLES)
+    return np.round(inside.reshape(shape).mean(axis=(1, 3)) * 255).astype(np.uint8)
+
+
+def png(grey: np.ndarray) -> bytes:
+    """A grey picture as a PNG file."""
+    height, width = grey.shape
+    rows = b''.join(b'\0' + row.tobytes() for row in grey)
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+
+    return (b'\x89PNG\r\n\x1a\n'
+            + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 0, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(rows, 9))
+            + chunk(b'IEND', b''))
+
+
 def palettes() -> list[dict]:
     return [
         {'name': name, **{k: v for k, v in COLOR_PALETTES[category].items() if k != 'background'}}
@@ -373,6 +422,7 @@ def main():
     (layout.directory / 'wind.bin').write_bytes(export_wind(np.load(args.wind), layout, args.scale))
     land = export_land(json.loads(args.land.read_text()), layout)
     (layout.directory / 'land.json').write_text(json.dumps(land, separators=(',', ':')))
+    (layout.directory / 'land.png').write_bytes(png(land_picture(land['land'], layout)))
     export_logos()
 
     print(f'{len(questions)} cards, {len(data) / 1e6:.2f} MB of shapes')

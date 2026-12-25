@@ -51,11 +51,21 @@
 
   <div class="dock" data-state="map">
     <p class="status" id="status" role="status"></p>
-    <button type="button" class="quiet" id="coasts" aria-pressed="false" data-label="continents">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-        <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
-      </svg>
-    </button>
+    <div class="switches">
+      <button type="button" class="quiet" id="coasts" aria-pressed="false" data-label="continents">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+        </svg>
+      </button>
+      <button type="button" class="quiet" id="pause" aria-pressed="false" data-label="pause">
+        <svg class="pause" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M9 7v10M15 7v10"/>
+        </svg>
+        <svg class="play" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 6.5v11l8.5-5.5z"/>
+        </svg>
+      </button>
+    </div>
     <div class="actions">
       <button type="button" class="pill" id="close" data-text="close"></button>
       <button type="button" class="pill primary" id="draw" disabled></button>

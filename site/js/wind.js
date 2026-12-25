@@ -12,8 +12,13 @@ import { hexToRgb, loadImage, logoUrl } from "./data.js";
 const EDGE = 7.45;
 const LOGO_ATLAS_SIZE = 256;
 // The land under the wind: its color, and the width of its picture in pixels.
-const LAND_COLOR = "#10315c";
+export const LAND_COLOR = "#10315c";
 const LAND_SIZE = 4096;
+// Seconds for the wind to settle when paused, or to rise again.
+const PAUSE_TIME = 1.2;
+// Ways for the wind to rise when the page opens, see intro, and in seconds,
+// how long each waits for the coasts to be drawn first.
+export const INTROS = { rise: 0, sea: 0, land: 0, coasts: 1.6 };
 // How fast the map slows down once released, per second.
 const FRICTION = 5;
 // Zooming out of the whole map with the wheel: the part of the zoom that does
@@ -78,6 +83,43 @@ vec4 project(vec2 p) {
 }
 `;
 
+// The land under the wind, and how much the wind fades over it and over the sea.
+const LAND_AT = `
+uniform sampler2D uLandMask;
+uniform float uHasLand;
+uniform float uLandDim;
+uniform float uSeaDim;
+
+// How much a point of the map is over land, from 0 to 1 with a soft coast.
+float landAt(vec2 p) {
+  if (uHasLand < 0.5) return 0.0;
+  vec2 place = (p - uGrid.xy) / uGrid.zw;
+  return smoothstep(0.3, 0.7, textureLod(uLandMask, vec2(place.x, 1.0 - place.y), 0.0).r);
+}
+
+float fadeAt(vec2 p) {
+  return 1.0 - mix(uSeaDim, uLandDim, landAt(p));
+}
+`;
+
+// How the wind rises when the page opens, after LAND_AT.
+const RISE = `
+uniform float uIntro;
+uniform vec2 uIntroFrom;
+uniform int uIntroMode;
+
+// How much the wind has risen at a point of the map, from 0 to 1: from the
+// middle of the screen, or over the sea first then over the land, or the
+// other way around.
+float risenAt(vec2 p) {
+  vec2 fromStart = vec2(across(p.x - uIntroFrom.x), p.y - uIntroFrom.y);
+  float risen = uIntro * 1.6 - length(fromStart) * (uIntroMode == 0 ? 0.28 : 0.1);
+  if (uIntroMode == 1) risen -= 2.4 * landAt(p);
+  if (uIntroMode == 2) risen -= 2.4 * (1.0 - landAt(p));
+  return smoothstep(0.0, 1.0, risen);
+}
+`;
+
 const SHAPE_VS = `#version 300 es
 precision highp float;
 precision highp int;
@@ -88,8 +130,6 @@ layout(location = 2) in vec4 iCell;  // cell, color index, size
 uniform sampler2D uField;
 uniform float uPixel;
 uniform float uTime;
-uniform float uIntro;
-uniform vec2 uIntroFrom;
 uniform float uMotion;
 uniform float uTravel;
 uniform float uPeriod;
@@ -98,11 +138,14 @@ uniform float uEdge;
 uniform vec3 uStill;
 uniform vec3 uMoodColors[24];
 ${MAP}
+${LAND_AT}
+${RISE}
 
 out vec2 vOffset;
 out vec2 vHalf;
 out vec2 vWorld;
 flat out vec3 vColor;
+out float vFade;
 
 vec4 field(vec2 p) {
   return textureLod(uField, (p - uGrid.xy) / uGrid.zw, 0.0);
@@ -135,7 +178,8 @@ void main() {
   // Around the cell held still, shapes are at their place on paper.
   vec2 fromStill = vec2(across(home.x - uStill.x - 0.5), home.y - uStill.y - 0.5);
   vec2 outside = max(abs(fromStill) - 0.5, 0.0);
-  float live = uMotion * (1.0 - uStill.z * (1.0 - smoothstep(0.03, 0.35, length(outside))));
+  float held = uStill.z * (1.0 - smoothstep(0.03, 0.35, length(outside)));
+  float live = uMotion * (1.0 - held);
 
   // The moment of the movement changes slowly across the map:
   // neighbours move together and do not run into each other.
@@ -169,9 +213,7 @@ void main() {
     axis = normalize(vec2(iShape.z * turn.x - iShape.w * turn.y, iShape.z * turn.y + iShape.w * turn.x));
   }
 
-  // The wind rises from the middle of the screen when the page opens.
-  vec2 fromStart = vec2(across(home.x - uIntroFrom.x), home.y - uIntroFrom.y);
-  size *= smoothstep(0.0, 1.0, uIntro * 1.6 - length(fromStart) * 0.28);
+  size *= risenAt(home);
 
   // A map that does not wrap around dissolves at its edge.
   if (uEdge > 0.0) {
@@ -203,6 +245,9 @@ void main() {
   vWorld = p + axis * vOffset.x + vec2(-axis.y, axis.x) * vOffset.y;
   int mood = int(cellInfo(iCell.xy).g * 255.0 + 0.5);
   vColor = uMoodColors[mood * 6 + (isDot ? 0 : 3) + int(iCell.z)];
+  // The wind fades over land and over the sea, but not around the cell held
+  // still, to match its card when the card comes out of the map or goes back.
+  vFade = mix(fadeAt(p), 1.0, held);
 
   gl_Position = project(vWorld);
   if (size <= 0.001) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -220,6 +265,7 @@ in vec2 vOffset;
 in vec2 vHalf;
 in vec2 vWorld;
 flat in vec3 vColor;
+in float vFade;
 out vec4 outColor;
 
 void main() {
@@ -229,7 +275,7 @@ void main() {
   vec2 here = floor(vWorld);
   if (uWrap > 0.5) here.x = mod(here.x - uGrid.x, uGrid.z) + uGrid.x;
   if (here == uHidden) alpha = 0.0;
-  outColor = vec4(vColor, 1.0) * (alpha * uDim);
+  outColor = vec4(vColor, 1.0) * (alpha * uDim * vFade);
 }
 `;
 
@@ -285,16 +331,22 @@ layout(location = 0) in vec2 aCorner;
 layout(location = 1) in vec3 iCard;
 uniform vec2 uHidden;
 uniform float uDim;
+uniform vec3 uStill;
 ${MAP}
+${LAND_AT}
+${RISE}
 out vec2 vUV;
 out float vVisibility;
 
 void main() {
-  vec2 world = iCard.xy + 0.5 + aCorner * 0.15;
+  // The logo rises with the wind around it.
+  vec2 world = iCard.xy + 0.5 + aCorner * 0.15 * risenAt(iCard.xy + 0.5);
   vUV = vec2((aCorner.x * 0.5 + 0.5 + iCard.z) / 4.0, 0.5 - aCorner.y * 0.5);
   float reveal = cellInfo(iCard.xy).r;
   gl_Position = project(world);
-  vVisibility = iCard.xy == uHidden ? 0.0 : uDim * smoothstep(0.5, 1.0, reveal);
+  // The logo fades with the wind around it, see vFade of the shapes.
+  float fade = mix(fadeAt(iCard.xy + 0.5), 1.0, iCard.xy == uStill.xy ? uStill.z : 0.0);
+  vVisibility = iCard.xy == uHidden ? 0.0 : uDim * fade * smoothstep(0.5, 1.0, reveal);
 }
 `;
 
@@ -433,6 +485,18 @@ export class Wind {
     this.dim = 1;
     this.dimTarget = 1;
     this.still = { cell: null, amount: 0, target: 0 };
+    /** Whether the wind is paused: its shapes then settle at their place on paper. */
+    this.paused = false;
+    this.motion = 1;
+    /**
+     * How the land shows: fill, the color of the ground under the wind or
+     * null, and how much the wind fades over land and over the sea, from 0
+     * to 1. The fill needs the land, see setLand, and the others the
+     * picture of the land, see setLandMask.
+     */
+    this.look = { fill: null, dimLand: 0, dimSea: 0 };
+    this.landTexture = null;
+    this.landMask = null;
 
     /** Called with a cell when it is tapped. */
     this.onTap = () => {};
@@ -447,6 +511,7 @@ export class Wind {
     this.startTime = performance.now();
     this.time = 0;
     this.introStart = null;
+    this.introMode = "rise";
     this.lastFrame = this.startTime;
 
     // One pixel per cell. Red: how much the cell is revealed. Green: its mood.
@@ -739,12 +804,36 @@ export class Wind {
   }
 
   /**
-   * Show the land under the wind.
-   * @param {number[][]} outlines  The "land" of land.json, see export_web.py.
-   * @param {string} color  Its color, like "#10315c".
+   * Give the picture of the land, for the wind to fade over it or to rise
+   * over the sea first. Its coasts are soft.
+   * @param {HTMLImageElement} image  land.png, see export_web.py.
    */
-  showLand(outlines, color = LAND_COLOR) {
+  setLandMask(image) {
     const { gl, layout } = this;
+    if (this.landMask) return;
+    for (const { program, uniforms } of [this.shapeProgram, this.logoProgram]) {
+      gl.useProgram(program);
+      gl.uniform1i(uniforms.uLandMask, 3);
+    }
+    this.landMask = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, this.landMask);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, image);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, layout.wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+
+  /**
+   * Give the land of the Earth, to fill it with a sharp coast.
+   * @param {number[][]} outlines  The "land" of land.json, see export_web.py.
+   */
+  setLand(outlines) {
+    const { gl, layout } = this;
+    if (this.landTexture) return;
     const width = Math.min(LAND_SIZE, gl.getParameter(gl.MAX_TEXTURE_SIZE));
     const scale = width / layout.width;
     const picture = document.createElement("canvas");
@@ -769,11 +858,10 @@ export class Wind {
 
     this.landProgram = compile(gl, LAND_VS, LAND_FS);
     gl.useProgram(this.landProgram.program);
-    gl.uniform1i(this.landProgram.uniforms.uLand, 3);
-    gl.uniform3fv(this.landProgram.uniforms.uColor, hexToRgb(color));
+    gl.uniform1i(this.landProgram.uniforms.uLand, 4);
 
     this.landTexture = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE3);
+    gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(gl.TEXTURE_2D, this.landTexture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, picture);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -948,10 +1036,21 @@ export class Wind {
     });
   }
 
-  /** Let the wind rise from the middle of the screen. */
-  intro() {
+  /**
+   * Let the wind rise, in one of the ways of INTROS: from the middle of the
+   * screen, over the sea first, over the land first, or after the coasts
+   * are drawn. All but the first need the land, see setLand.
+   */
+  intro(mode = "rise") {
     this.introStart = performance.now();
+    this.introMode = mode in INTROS ? mode : "rise";
     this.introFrom = [...this.center];
+  }
+
+  /** Seconds since the wind started to rise, or null before. */
+  introTime(now = performance.now()) {
+    if (this.introStart === null) return null;
+    return this.reducedMotion.matches ? 100 : (now - this.introStart) / 1000;
   }
 
   // ---- Flights
@@ -1065,6 +1164,7 @@ export class Wind {
     // Held still within the time it takes to reveal a card, released slowly.
     const step = this.still.target ? dt / 0.6 : -dt / 2.5;
     this.still.amount = clamp(this.still.amount + step, 0, 1);
+    this.motion = clamp(this.motion + (this.paused ? -dt : dt) / PAUSE_TIME, 0, 1);
   }
 
   render(now) {
@@ -1081,10 +1181,14 @@ export class Wind {
     gl.bindTexture(gl.TEXTURE_2D, this.fieldTexture);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.cellTexture);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, this.landMask);
+    gl.activeTexture(gl.TEXTURE4);
+    gl.bindTexture(gl.TEXTURE_2D, this.landTexture);
 
     const motionless = this.reducedMotion.matches;
     const hidden = this.hidden ? [this.hidden.x, this.hidden.y] : [99, 99];
-    const intro = this.introStart === null ? 0 : motionless ? 100 : (now - this.introStart) / 1000;
+    const intro = (this.introTime(now) ?? 0) - (motionless ? 0 : INTROS[this.introMode]);
     const held = this.still.cell;
     // Size of a pixel of the screen on the map.
     const pixel = 1 / (this.zoom * dpr);
@@ -1096,18 +1200,26 @@ export class Wind {
       gl.uniform2fv(u.uHidden, hidden);
       gl.uniform1f(u.uDim, this.dim);
     };
+    const setLook = ({ uniforms: u }) => {
+      gl.uniform1f(u.uHasLand, this.landMask ? 1 : 0);
+      gl.uniform1f(u.uLandDim, this.landMask ? dimLand : 0);
+      gl.uniform1f(u.uSeaDim, this.landMask ? dimSea : 0);
+      gl.uniform1f(u.uIntro, intro);
+      gl.uniform2fv(u.uIntroFrom, this.introFrom);
+      gl.uniform1i(u.uIntroMode, ["sea", "land"].indexOf(this.introMode) + 1);
+    };
 
     const still = held ? [held.x, held.y, easeInOut(this.still.amount)] : [99, 99, 0];
 
-    if (this.landProgram) {
+    const { fill, dimLand, dimSea } = this.look;
+    if (this.landTexture && fill) {
       const land = this.landProgram.uniforms;
       gl.useProgram(this.landProgram.program);
       setMap(this.landProgram);
       gl.uniform3fv(land.uStill, still);
       gl.uniform1f(land.uEdge, EDGE);
       gl.uniform1f(land.uIntro, intro);
-      gl.activeTexture(gl.TEXTURE3);
-      gl.bindTexture(gl.TEXTURE_2D, this.landTexture);
+      gl.uniform3fv(land.uColor, hexToRgb(fill));
       gl.bindVertexArray(this.logoVao);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
@@ -1119,9 +1231,8 @@ export class Wind {
     gl.uniform1f(u.uEdge, layout.wrap ? 0 : EDGE);
     gl.uniform1f(u.uPixel, pixel);
     gl.uniform1f(u.uTime, this.time);
-    gl.uniform1f(u.uIntro, intro);
-    gl.uniform2fv(u.uIntroFrom, this.introFrom);
-    gl.uniform1f(u.uMotion, motionless ? 0 : 1);
+    gl.uniform1f(u.uMotion, motionless ? 0 : easeInOut(this.motion));
+    setLook(this.shapeProgram);
     gl.uniform1f(u.uTravel, settings.travel);
     gl.uniform1f(u.uPeriod, settings.period);
     gl.uniform1f(u.uBack, settings.back);
@@ -1159,6 +1270,8 @@ export class Wind {
     if (this.logoAtlas) {
       gl.useProgram(this.logoProgram.program);
       setMap(this.logoProgram);
+      setLook(this.logoProgram);
+      gl.uniform3fv(this.logoProgram.uniforms.uStill, still);
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, this.logoAtlas);
       gl.bindVertexArray(this.logoVao);

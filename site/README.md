@@ -19,6 +19,7 @@ The first command needs scipy. The export writes, in `data/world/`:
 - `shapes.bin`: the shapes of each card,
 - `wind.bin`: the wind over the map,
 - `land.json`: the land of the Earth, from the public domain data of [Natural Earth](https://www.naturalearthdata.com/) in `data/ne_50m_land.geojson` of the repository.
+- `land.png`: the same land as a small picture, for the wind to fade over it and to rise over the sea first without waiting for `land.json`.
 
 The formats are described at the top of [export_web.py](../export_web.py).
 
@@ -35,8 +36,12 @@ A printed deck can be exported too, to `data/deck/`, and seen with `?map=deck` i
 
 ## Options in the address
 
-- `?land` makes the land a little lighter under the wind.
-- `?lab` shows a panel to tune the movement of the wind.
+- `?land` makes the land a little lighter under the wind, `?land=10315c` in another color.
+- `?dimland=0.5` fades the wind over land, here by half, and `?dimsea=0.5` over the sea.
+- `?intro=` chooses how the wind rises when the page opens: `sea` over the sea first then over the land, which is the default, `rise` from the middle of the screen, `land` over the land first, or `coasts`, where the coasts are drawn first and fade as the wind rises.
+- `?lab` shows a panel to tune the movement of the wind, the land and the intro, and to replay the intro. The address follows the panel, to share what it shows.
+
+The button above the globe pauses the wind: its dots and dashes settle at their place on paper.
 
 ## Files
 

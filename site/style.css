@@ -230,16 +230,22 @@ button {
 }
 
 .dock[data-state="map"] #close,
-.dock:not([data-state="map"]) #coasts,
-body:not(.ready) #coasts {
+.dock:not([data-state="map"]) .switches,
+body:not(.ready) .switches {
   display: none;
 }
 
-/* A switch that stays in the background, in the corner. */
-.quiet {
+/* Switches that stay in the background, in the corner, one above the other. */
+.switches {
   position: absolute;
   right: calc(var(--gap) + env(safe-area-inset-right));
   bottom: calc(var(--gap) + env(safe-area-inset-bottom) + 7px);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+}
+
+.quiet {
   display: grid;
   place-items: center;
   width: 40px;
@@ -259,6 +265,18 @@ body:not(.ready) #coasts {
 
 .quiet[aria-pressed="true"] {
   border-color: var(--line);
+}
+
+#pause[aria-pressed="true"] .pause,
+#pause:not([aria-pressed="true"]) .play {
+  display: none;
+}
+
+/* A wind that does not move has nothing to pause. */
+@media (prefers-reduced-motion: reduce) {
+  #pause {
+    display: none;
+  }
 }
 
 /* ---- Open card */
@@ -400,6 +418,24 @@ body:not(.ready) #coasts {
   display: grid;
   grid-template-columns: 6.5em 9em;
   align-items: center;
+}
+
+.lab .inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab select {
+  flex: 1;
+}
+
+.lab input[type="color"] {
+  width: 3em;
+  height: 1.6em;
+  border: 0;
+  background: none;
+  padding: 0;
 }
 
 /* ---- Small screens */

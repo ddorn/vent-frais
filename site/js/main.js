@@ -1,6 +1,6 @@
 import { drawSide } from "./card.js";
-import { loadDeck } from "./data.js";
-import { Wind } from "./wind.js";
+import { loadDeck, loadImage } from "./data.js";
+import { INTROS, LAND_COLOR, Wind } from "./wind.js";
 
 const RELEASES = "https://github.com/ddorn/vent-frais/releases";
 const SOURCE = "https://github.com/ddorn/vent-frais";
@@ -9,6 +9,7 @@ const TEXTS = {
   en: {
     tagline: "A deck of questions to spark discussions.",
     continents: "Continents",
+    pause: "Pause the wind",
     about: "The game",
     closeAbout: "Close",
     draw: "Draw a card",
@@ -39,6 +40,7 @@ const TEXTS = {
   fr: {
     tagline: "Un jeu de questions pour lancer des discussions.",
     continents: "Continents",
+    pause: "Mettre le vent en pause",
     about: "Le jeu",
     closeAbout: "Fermer",
     draw: "Tirer une carte",
@@ -81,6 +83,7 @@ const frontCanvas = $(".side.front");
 const drawButton = $("#draw");
 const coverButton = $("#cover");
 const coastButton = $("#coasts");
+const pauseButton = $("#pause");
 const status = $("#status");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -355,6 +358,7 @@ function listen() {
   addEventListener("popstate", followAddress);
   drawButton.addEventListener("click", draw);
   coastButton.addEventListener("click", () => showCoasts(coastButton.getAttribute("aria-pressed") !== "true"));
+  pauseButton.addEventListener("click", () => pause(pauseButton.getAttribute("aria-pressed") !== "true"));
   $("#close").addEventListener("click", close);
   coverButton.addEventListener("click", cover);
 
@@ -402,9 +406,80 @@ $("#about").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) e.currentTarget.close();
 });
 
+/** Pause the wind, or let it blow again. */
+function pause(paused) {
+  pauseButton.setAttribute("aria-pressed", paused);
+  store("paused", paused ? "1" : "");
+  wind.paused = paused;
+}
+
+// ---- Looks of the land
+
 /**
- * With ?lab in the address, a panel to tune the movement of the wind.
- * The settings can also be given in the address, for example ?travel=0.5.
+ * How the land shows, and how the wind rises when the page opens. They can
+ * be given in the address, to try them:
+ * - ?land makes the land a little lighter under the wind, ?land=10315c in a color,
+ * - ?dimland=0.5 fades the wind over land by half, ?dimsea=0.5 over the sea,
+ * - ?intro=rise lets the wind rise from the middle of the screen instead of
+ *   over the sea first, see INTROS.
+ */
+const look = {
+  fill: parameters.has("land")
+    ? /^[0-9a-f]{6}$/i.test(parameters.get("land")) ? `#${parameters.get("land")}` : LAND_COLOR
+    : null,
+  dimLand: clampUnit(Number(parameters.get("dimland") ?? 0)),
+  dimSea: clampUnit(Number(parameters.get("dimsea") ?? 0)),
+  intro: parameters.get("intro") in INTROS ? parameters.get("intro") : "sea",
+};
+
+function clampUnit(value) {
+  return Number.isFinite(value) ? Math.min(Math.max(value, 0), 1) : 0;
+}
+
+let land = null;
+const loadLand = () => (land ??= fetch(`${directory}/land.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))));
+
+// A small picture of the land, enough for the wind to fade over it or to rise over the sea first.
+let landMask = null;
+const loadLandMask = () => (landMask ??= loadImage(`${directory}/land.png`));
+
+/** Give the land to the wind if the look needs it, then show the look. */
+async function applyLook() {
+  const needsMask = look.dimLand > 0 || look.dimSea > 0 || look.intro === "sea" || look.intro === "land";
+  await Promise.all([
+    needsMask &&
+      loadLandMask().then(
+        (image) => wind.setLandMask(image),
+        (error) => {
+          console.error(error);
+          landMask = null;
+        },
+      ),
+    look.fill &&
+      loadLand().then(
+        ({ land: outlines }) => wind.setLand(outlines),
+        (error) => {
+          console.error(error);
+          land = null;
+        },
+      ),
+  ]);
+  wind.look.fill = look.fill;
+  wind.look.dimLand = look.dimLand;
+  wind.look.dimSea = look.dimSea;
+}
+
+/** Let the wind rise, after drawing the coasts if the look says so. */
+function intro() {
+  wind.intro(look.intro);
+  coastIntro = look.intro === "coasts" && !reducedMotion.matches ? performance.now() : null;
+  if (coastIntro !== null) drawCoasts();
+}
+
+/**
+ * With ?lab in the address, a panel to tune the movement of the wind, the
+ * look of the land and how the wind rises. The movement can also be given
+ * in the address, for example ?travel=0.5.
  */
 function setupLab() {
   const params = parameters;
@@ -418,58 +493,141 @@ function setupLab() {
 
   const lab = document.createElement("form");
   lab.className = "lab";
+  const row = (name, input) => {
+    const label = document.createElement("label");
+    label.append(name, input);
+    lab.append(label);
+  };
   for (const [name, [min, max]] of Object.entries(ranges)) {
     const input = document.createElement("input");
     Object.assign(input, { type: "range", min, max, step: (max - min) / 100, value: settings[name] });
     input.addEventListener("input", () => (settings[name] = Number(input.value)));
-    const label = document.createElement("label");
-    label.append(name, input);
-    lab.append(label);
+    row(name, input);
   }
+
+  // The look is kept in the address, to share it or come back to it.
+  const keep = () => {
+    const address = new URL(location.href);
+    if (look.fill) address.searchParams.set("land", look.fill.slice(1));
+    else address.searchParams.delete("land");
+    for (const name of ["dimLand", "dimSea"]) {
+      if (look[name]) address.searchParams.set(name.toLowerCase(), look[name]);
+      else address.searchParams.delete(name.toLowerCase());
+    }
+    if (look.intro !== "sea") address.searchParams.set("intro", look.intro);
+    else address.searchParams.delete("intro");
+    history.replaceState(history.state, "", address);
+  };
+
+  const fill = document.createElement("input");
+  Object.assign(fill, { type: "color", value: look.fill ?? LAND_COLOR });
+  const filled = document.createElement("input");
+  Object.assign(filled, { type: "checkbox", checked: Boolean(look.fill) });
+  const changeFill = () => {
+    look.fill = filled.checked ? fill.value : null;
+    applyLook();
+    keep();
+  };
+  fill.addEventListener("input", () => {
+    filled.checked = true;
+    changeFill();
+  });
+  filled.addEventListener("change", changeFill);
+  const fillInputs = document.createElement("span");
+  fillInputs.className = "inputs";
+  fillInputs.append(filled, fill);
+  row("land", fillInputs);
+
+  for (const [name, label] of [["dimLand", "dim land"], ["dimSea", "dim sea"]]) {
+    const dim = document.createElement("input");
+    Object.assign(dim, { type: "range", min: 0, max: 1, step: 0.05, value: look[name] });
+    dim.addEventListener("input", () => {
+      look[name] = Number(dim.value);
+      applyLook();
+      keep();
+    });
+    row(label, dim);
+  }
+
+  const mode = document.createElement("select");
+  for (const name of Object.keys(INTROS)) mode.append(new Option(name, name, false, name === look.intro));
+  const replay = document.createElement("button");
+  Object.assign(replay, { type: "button", textContent: "▶" });
+  replay.setAttribute("aria-label", "Replay");
+  const replayIntro = async () => {
+    look.intro = mode.value;
+    keep();
+    await applyLook();
+    intro();
+  };
+  mode.addEventListener("change", replayIntro);
+  replay.addEventListener("click", replayIntro);
+  const introInputs = document.createElement("span");
+  introInputs.className = "inputs";
+  introInputs.append(mode, replay);
+  row("intro", introInputs);
+
   document.body.append(lab);
 }
 
-// ---- Land
-
-let land = null;
-const loadLand = () => (land ??= fetch(`${directory}/land.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))));
-
-/**
- * With ?land in the address, the land of the Earth is a little lighter under
- * the wind. A color can be given to try it, as in ?land=10315c.
- */
-async function setupLand() {
-  if (!parameters.has("land")) return;
-  const color = /^[0-9a-f]{6}$/i.test(parameters.get("land")) ? `#${parameters.get("land")}` : undefined;
-  wind.showLand((await loadLand()).land, color);
-}
+// ---- Coasts
 
 const coastCanvas = document.createElement("canvas");
 coastCanvas.className = "coast";
+let coastLines = null;
 let coastFrame = null;
+/** Counts the calls of drawCoasts, so that only the last one draws. */
+let coastRun = 0;
+/** When the coasts started to be drawn before the wind rises, or null. */
+let coastIntro = null;
+// Seconds to draw the coasts before the wind rises, then until they fade, and to fade.
+const TRACE = INTROS.coasts;
+const LINGER = 2.2;
+const FADE = 1.5;
 
 /** Draw the coasts of the Earth over the wind, or stop drawing them. */
-async function showCoasts(shown) {
+function showCoasts(shown) {
   coastButton.setAttribute("aria-pressed", shown);
   store("coasts", shown ? "1" : "");
-  cancelAnimationFrame(coastFrame);
-  coastCanvas.remove();
-  if (!shown) return;
+  drawCoasts();
+}
 
-  let lines;
+/** Draw the coasts as long as the switch or the beginning of the intro want them. */
+async function drawCoasts() {
+  cancelAnimationFrame(coastFrame);
+  const run = ++coastRun;
+  const switched = () => coastButton.getAttribute("aria-pressed") === "true";
+  if (!switched() && coastIntro === null) {
+    coastCanvas.remove();
+    return;
+  }
   try {
-    lines = (await loadLand()).coast;
+    coastLines ??= (await loadLand()).coast;
   } catch (error) {
     console.error(error);
     land = null;
+    coastIntro = null;
     coastButton.setAttribute("aria-pressed", false);
+    coastCanvas.remove();
     return;
   }
-  if (coastButton.getAttribute("aria-pressed") !== "true") return;
+  if (run !== coastRun || (!switched() && coastIntro === null)) return;
   canvas.after(coastCanvas);
   const ctx = coastCanvas.getContext("2d");
 
-  const frame = () => {
+  const frame = (now) => {
+    // In the intro, each coast is drawn from one end to the other, then fades
+    // as the wind rises, unless the switch keeps it.
+    const t = coastIntro === null ? Infinity : (now - coastIntro) / 1000;
+    const traced = Math.min(t / TRACE, 1);
+    const shown = switched() ? 1 : Math.min(Math.max(1 - (t - LINGER) / FADE, 0), 1);
+    if (shown === 0) {
+      coastIntro = null;
+      coastCanvas.remove();
+      return;
+    }
+    const part = traced < 1 ? 1 - (1 - traced) ** 2 : 1;
+
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const { width, height } = wind;
     if (coastCanvas.width !== Math.round(width * dpr) || coastCanvas.height !== Math.round(height * dpr)) {
@@ -480,12 +638,23 @@ async function showCoasts(shown) {
     ctx.clearRect(0, 0, width, height);
     ctx.lineWidth = 2;
     ctx.lineJoin = "round";
-    ctx.strokeStyle = `rgb(255 255 255 / ${0.75 * wind.dim})`;
+    ctx.strokeStyle = `rgb(255 255 255 / ${0.75 * wind.dim * shown})`;
     ctx.beginPath();
     for (const shift of wind.shifts()) {
-      for (const line of lines) {
-        for (let i = 0; i < line.length; i += 2) {
-          const [x, y] = wind.toScreen(line[i], line[i + 1], shift);
+      for (const line of coastLines) {
+        const points = line.length / 2;
+        const end = part * (points - 1);
+        for (let i = 0; i <= Math.ceil(end); i++) {
+          // The last point drawn is part of the way to the next one.
+          const k = Math.min(i, end);
+          const j = Math.floor(k);
+          const f = k - j;
+          const next = Math.min(j + 1, points - 1);
+          const [x, y] = wind.toScreen(
+            line[j * 2] + (line[next * 2] - line[j * 2]) * f,
+            line[j * 2 + 1] + (line[next * 2 + 1] - line[j * 2 + 1]) * f,
+            shift,
+          );
           if (i) ctx.lineTo(x, y);
           else ctx.moveTo(x, y);
         }
@@ -494,7 +663,6 @@ async function showCoasts(shown) {
     ctx.stroke();
     coastFrame = requestAnimationFrame(frame);
   };
-  cancelAnimationFrame(coastFrame);
   coastFrame = requestAnimationFrame(frame);
 }
 
@@ -541,12 +709,14 @@ async function start() {
   status.textContent = "";
   applyTexts();
   setupLab();
-  setupLand();
+  if (stored("paused")) pause(true);
   if (stored("coasts")) showCoasts(true);
   listen();
   drawButton.disabled = false;
   document.body.classList.add("ready");
-  wind.intro();
+  // The wind waits for the land when it rises over the sea or the land first.
+  await applyLook();
+  intro();
 
   const linked = cardInAddress();
   if (linked) await sequence(() => diveTo(cellOf(linked)));
